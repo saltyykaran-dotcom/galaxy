@@ -29,7 +29,42 @@ nav button[aria-selected=true]{background:linear-gradient(120deg,rgba(185,140,25
 main{padding:34px clamp(16px,4vw,56px) 60px;max-width:980px;width:100%}
 section{display:none}section.on{display:block}
 
+main.sky-fullscreen{height:100vh;height:100dvh;max-width:none;overflow:hidden;padding:16px clamp(12px,2vw,24px) 24px}
+main.sky-fullscreen>.note{display:none}
 .sky-chat-log{display:flex;flex-direction:column;gap:8px;max-height:230px;overflow:auto;margin:12px 0;padding:10px;border-radius:14px;background:rgba(0,0,0,.22)}.sky-msg{max-width:88%;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,.08);overflow-wrap:anywhere}.sky-msg.mine{align-self:flex-end;background:rgba(137,111,255,.2)}.sky-msg b{display:block;font-size:12px;color:var(--mint);margin-bottom:2px}.sky-msg p{margin:0;font-size:14px}.gl-action-note{font-size:12px;color:var(--mute);text-align:center;margin:4px 0 0}
+#sky.is-open>h2,#sky.is-open>p.lead{display:none}
+#sk-sky:not(.hidden){display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;height:calc(100vh - 40px);height:calc(100dvh - 40px);min-height:0}
+#sk-sky>.glass:first-child{margin:0!important;padding:8px 12px}
+#sv-n{font-size:20px}
+#sv-o{font-size:12px!important}
+#sv-m{font-size:11px}
+#sv-leave{padding:7px 12px;font-size:12px}
+#sk-sky>#sv-chat{display:flex;min-height:0;flex-direction:column;margin:0!important}
+#sv-chat{padding:14px}
+#sv-chat .sky-chat-log{flex:1;min-height:0;max-height:none}
+#sky-clouds{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:4px 10px;min-height:0;max-height:180px;overflow:auto;align-content:start}
+#sky-clouds>.section-head{grid-column:1/-1;margin:0}
+#sky-clouds>.section-head h3{font-size:15px}
+#sky-clouds>.section-head .cta{padding:6px 12px;font-size:12px}
+#sky-clouds>.section-head .lead{display:none}
+#sky-clouds>#cl-form{grid-column:1/-1}
+#sky-clouds>#cl-grid{grid-column:1/-1;display:flex;gap:8px;max-height:112px;overflow-x:auto;overflow-y:hidden;align-items:stretch}
+#sky-clouds>#cl-grid .skc{flex:0 0 190px;min-height:0;padding:8px;gap:2px}
+#sky-clouds>#cl-grid .skc b{font-size:14px!important}
+#sky-clouds>#cl-grid .skc .tp{font-size:10px;padding:0 7px}
+#sky-clouds>#cl-grid .skc small{font-size:11px}
+#sky-clouds>#cl-grid .cloud-avatars{display:none}
+#sky-clouds>#cl-grid .cloud-time{font-size:10px}
+#sky-clouds>#cl-grid .cloud-meta{padding-top:2px;font-size:10px}
+#sk-room:not(.hidden){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);grid-template-rows:auto auto minmax(220px,1fr) auto auto;grid-template-areas:"head head" "hint chat" "orbit chat" "controls chat" "requests requests" "note note";gap:10px;height:calc(100vh - 40px)}
+#sk-room>.glass:first-child{grid-area:head;margin:0!important}
+#sk-room>p.hint:first-of-type{grid-area:hint;margin:0!important}
+#sk-room>.sqo{grid-area:orbit;align-self:center}
+#sk-room>#rm-ctl{grid-area:controls;margin:0!important}
+#sk-room>#sky-chat{grid-area:chat;display:flex;flex-direction:column;min-height:0;margin:0!important}
+#sky-chat .sky-chat-log{flex:1;min-height:0;max-height:none}
+#sk-room>#rm-req{grid-area:requests;margin:0!important}
+#sk-room>#rm-hint{grid-area:note;margin:0!important}
 .home-head{padding:18px 0 8px;text-align:center}
 .home-head h1{margin:0 auto;font-size:clamp(48px,8vw,76px);letter-spacing:-2px;background:linear-gradient(110deg,#fff,var(--peach),var(--orchid));-webkit-background-clip:text;background-clip:text;color:transparent}
 .eyebrow{font-size:11px;letter-spacing:4px;color:var(--mint);font-weight:800}
@@ -209,7 +244,7 @@ button.st{background:none;border:0;padding:0;font:inherit}
 #cl-grid .skc small{font-size:12px}
 #cl-grid .skc .tp{font-size:11px;padding:1px 8px}
 #cl-grid .cloud-avatars{padding-top:2px}#cl-grid .cloud-avatars i{width:19px;height:19px;font-size:9px}
-#cl-grid .cloud-meta{padding-top:4px}#cl-grid .cloud-time{display:none}#cl-grid .cloud-open{display:none}
+#cl-grid .cloud-meta{padding-top:4px}#cl-grid .cloud-time{font-size:11px;color:var(--mute)}#cl-grid .cloud-open{display:none}
 #cl-grid .skc.own{border-color:var(--peach);box-shadow:0 0 0 1px rgba(255,180,138,.35)}
 .live-note{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-180%);z-index:12;display:flex;align-items:center;gap:12px;max-width:min(94vw,540px);padding:10px 12px 10px 16px;border-radius:999px;background:var(--glass);border:1px solid rgba(126,232,199,.45);backdrop-filter:blur(12px);box-shadow:0 12px 34px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.2,.8,.25,1)}
 .live-note.show{transform:translate(-50%,0)}
@@ -233,6 +268,14 @@ button.st{background:none;border:0;padding:0;font:inherit}
  nav{flex-direction:row;width:100%;justify-content:space-around}
  nav button{flex-direction:column;gap:0;font-size:12px;padding:6px 10px}
  main{padding-bottom:110px}.hero .mask{width:110px}.cast{grid-template-columns:1fr}
+}
+@media(max-width:780px){
+ main.sky-fullscreen{padding:16px 12px 110px}
+ #sk-sky:not(.hidden){height:calc(100vh - 126px);height:calc(100dvh - 126px)}
+ #sk-room:not(.hidden){display:flex;height:auto;min-height:0;gap:10px}
+ #sk-room>.sqo{width:min(100%,420px);flex:none}
+ #sk-room>#sky-chat{min-height:calc(100vh - 126px)}
+ #sk-room #sky-chat-log{min-height:180px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
@@ -327,10 +370,12 @@ button.st{background:none;border:0;padding:0;font:inherit}
   </div>
   <div id="sk-sky" class="hidden">
     <div class="glass" style="margin-bottom:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3 id="sv-n"></h3><div id="sv-o" style="color:var(--peach);font-size:14px"></div><small id="sv-m" style="color:var(--mute)"></small></div><button class="ghost danger" id="sv-leave">Leave sky</button></div>
-    <div class="glass" style="margin-bottom:18px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="font-size:17px;margin:0">💬 Sky chat</h3><small id="sv-count" class="hint"></small></div><p class="hint" id="sv-who" style="margin-top:4px"></p><div id="sv-chat-log" class="sky-chat-log" aria-live="polite"></div><div class="bar" style="gap:8px"><input id="sv-chat-input" maxlength="300" placeholder="Message everyone in this sky…" aria-label="Sky chat message" style="flex:1;min-width:0"><button class="cta" id="sv-chat-send">Send</button></div></div>
-    <div class="section-head"><div><h3>Clouds in this sky</h3><p class="lead" style="margin:2px 0 0">Tap a cloud to join its voice room.</p></div><button class="cta" id="cl-new">☁️ Create a cloud</button></div>
-    <div class="glass hidden" id="cl-form" style="margin-bottom:14px"><label for="cl-name">Cloud name</label><input id="cl-name" maxlength="30" placeholder="Name your cloud…"><div class="bar"><button class="cta" id="cl-make">Start cloud</button><button class="ghost" id="cl-cancel">Cancel</button></div></div>
-    <div class="grid" id="cl-grid"></div>
+    <div id="sky-clouds">
+      <div class="section-head"><div><h3>Clouds in this sky</h3><p class="lead" style="margin:2px 0 0">Tap a cloud to join its voice room.</p></div><button class="cta" id="cl-new">☁️ Create a cloud</button></div>
+      <div class="glass hidden" id="cl-form" style="margin-bottom:14px"><label for="cl-name">Cloud name</label><input id="cl-name" maxlength="30" placeholder="Name your cloud…"><div class="bar"><button class="cta" id="cl-make">Start cloud</button><button class="ghost" id="cl-cancel">Cancel</button></div></div>
+      <div class="grid" id="cl-grid"></div>
+    </div>
+    <div class="glass" id="sv-chat"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="font-size:17px;margin:0">💬 Sky chat</h3><small id="sv-count" class="hint"></small></div><p class="hint" id="sv-who" style="margin-top:4px"></p><div id="sv-chat-log" class="sky-chat-log" aria-live="polite"></div><div class="bar" style="gap:8px"><input id="sv-chat-input" maxlength="300" placeholder="Message everyone in this sky…" aria-label="Sky chat message" style="flex:1;min-width:0"><button class="cta" id="sv-chat-send">Send</button></div></div>
   </div>
   <div id="sk-room" class="hidden">
     <div class="glass" style="margin-bottom:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3 id="rm-n"></h3><div id="rm-o" style="color:var(--peach);font-size:14px"></div><small id="rm-m" style="color:var(--mute)"></small></div><button class="ghost danger" id="rm-leave">Leave</button></div>
@@ -386,7 +431,7 @@ function gain(n){xp+=n;renderProf();const l=Math.floor(xp/100)+1;$("#lv").textCo
 function award(k){if(got.has(k))return;got.add(k);gain(40);toast("Award earned: "+AW[k][1]);renderAw()}
 function renderAw(){}
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2200)}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t))});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));$("main").classList.toggle("sky-fullscreen",b.dataset.t==="sky"&&$("#sky").classList.contains("is-open"))});
 
 const NAMES=["Aarav","Meera","Kabir","Ananya","Zoya","Rohan"];
 const OPEN=["Hey! Where are you from?","Hi there. How is your day going?","Hello! What are you up to?"],REPL=["Haha, nice. Tell me more.","Interesting, what got you into it?","Same here, honestly.","Okay, what is your favourite part?","No way. Really?"];
@@ -523,7 +568,7 @@ skies.forEach((k,i)=>{k.clouds.forEach(c=>{c.t0=k.t0=Date.now()-[42,18,67,9][i%4
 const clk=k=>new Date(k.t0).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const fmtD=t=>{const x=Math.max(0,Math.floor((Date.now()-t)/1e3)),h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60,z=v=>String(v).padStart(2,"0");return h?h+":"+z(m)+":"+z(q):m+":"+z(q)};
 setInterval(()=>document.querySelectorAll("[data-dur]").forEach(e=>e.textContent=fmtD(+e.dataset.dur)),1000);
-const skCard=(k,max,tail)=>{const people=k.members;return `<span class="tp">${sk0(k).e} ${sk0(k).n} sky · ${esc(k.topic)}</span><b style="font:700 19px var(--serif)">${esc(k.name)}</b><small>☁️ ${esc(k.host)}’s sky</small><small class="cloud-time">🕒 Started ${clk(k)} · call <span data-dur="${k.t0}">${fmtD(k.t0)}</span></small><div class="cloud-avatars">${people.slice(0,max).map(n=>`<i style="background:${COL[n.charCodeAt(0)%5]}">${esc(n[0])}</i>`).join("")}</div><div class="cloud-meta"><span class="cloud-live">● LIVE NOW</span><span class="cloud-count">${people.length} here · ${k.clouds.length} clouds</span></div><span class="cloud-open">${tail}</span>`};
+const skCard=(k,max,tail)=>{const people=k.members;return `<span class="tp">${sk0(k).e} ${sk0(k).n} sky · ${esc(k.topic)}</span><b style="font:700 19px var(--serif)">${esc(k.name)}</b><small>☁️ ${esc(k.host)}’s sky</small><div class="cloud-avatars">${people.slice(0,max).map(n=>`<i style="background:${COL[n.charCodeAt(0)%5]}">${esc(n[0])}</i>`).join("")}</div><div class="cloud-meta"><span class="cloud-live">● LIVE NOW</span><span class="cloud-count">${people.length} here · ${k.clouds.length} clouds</span></div><span class="cloud-open">${tail}</span>`};
 const CHATL=["Love this topic!","Haha same 😄","Hello everyone 👋","Great point!","Listening in, this is fun","Who else is up late?","Agree 100%","Tell us more!"];
 const landing=new Set(),RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const ctr=(el,box)=>{const a=el.getBoundingClientRect();return[a.left+a.width/2-box.left,a.top+a.height/2-box.top]};
@@ -590,12 +635,12 @@ let sv=null,svT=null;
 const msgH=m=>m.s?`<div class="sky-sys">${esc(m.t)}</div>`:`<div class="sky-msg ${m.n===mn?"mine":""}"><b>${esc(m.n===mn?"You":m.n)}</b><p>${esc(m.t)}</p></div>`;
 function ccCard(c){const p=[...new Set([...c.spk,...c.lis])];return `<span class="tp">${c.owner?"👑 Owner’s cloud":"☁️ Cloud"}</span><b style="font:700 19px var(--serif)">${esc(c.name)}</b><small>Hosted by ${esc(c.host)}</small><small class="cloud-time">🕒 Started ${clk(c)} · call <span data-dur="${c.t0}">${fmtD(c.t0)}</span></small><div class="cloud-avatars">${p.slice(0,6).map(n=>`<i style="background:${COL[n.charCodeAt(0)%5]}">${esc(n[0])}</i>`).join("")}</div><div class="cloud-meta"><span class="cloud-live">● LIVE</span><span class="cloud-count">${p.length} in cloud</span></div><span class="cloud-open">Join cloud →</span>`}
 function renderSkyChat(){if(!sv)return;const L=$("#sv-chat-log"),a=sv.members;L.innerHTML=sv.messages.slice(-60).map(msgH).join("");L.scrollTop=L.scrollHeight;$("#sv-count").textContent=a.length+" in this sky";$("#sv-who").textContent="Chatting: "+a.slice(0,5).map(n=>n===mn?"You":n).join(", ")+(a.length>5?" +"+(a.length-5)+" more":"")}
-function renderSky(){if(!sv)return;const st=sk0(sv);$("#sv-n").textContent=sv.name;$("#sv-o").innerHTML="☁️ "+esc(sv.host)+"’s "+st.e+" "+st.n+" sky · started "+clk(sv)+" · call <b data-dur=\""+sv.t0+"\">"+fmtD(sv.t0)+"</b>";$("#sv-m").textContent=sv.topic+" · "+sv.members.length+" people · "+sv.clouds.length+" clouds live";renderSkyChat();
+function renderSky(){if(!sv)return;const st=sk0(sv);$("#sv-n").textContent=sv.name;$("#sv-o").textContent="☁️ "+sv.host+"’s "+st.e+" "+st.n+" sky";$("#sv-m").textContent=sv.topic+" · "+sv.members.length+" people · "+sv.clouds.length+" clouds live";renderSkyChat();
  const g=$("#cl-grid");g.innerHTML="";if(!sv.clouds.length)g.innerHTML='<p class="empty">No clouds yet. Create one to start a voice room.</p>';[...sv.clouds].sort((a,b)=>(b.owner?1:0)-(a.owner?1:0)).forEach(c=>{const b=document.createElement("button");b.className="skc";b.style.background=st.g;if(c.owner)b.classList.add("own");b.innerHTML=ccCard(c);b.onclick=()=>joinSk(c);g.appendChild(b)})}
-function openSky(k){if(cs){if(role()==="host"){toast("End your own cloud first");return}leaveSk()}if(sv&&sv!==k)leaveSky();mn=me();sv=k;if(!k.members.includes(mn))k.members.push(mn);
+function openSky(k){if(cs){if(role()==="host"){toast("End your own cloud first");return}leaveSk()}if(sv&&sv!==k)leaveSky();mn=me();sv=k;$("#sky").classList.add("is-open");$("main").classList.add("sky-fullscreen");if(!k.members.includes(mn))k.members.push(mn);
  $("#sk-list").classList.add("hidden");$("#sk-room").classList.add("hidden");$("#sk-sky").classList.remove("hidden");renderSky();clearInterval(svT);
  svT=setInterval(()=>{if(!sv)return;if(Math.random()<.2){const o=SKN.filter(n=>!sv.members.includes(n)&&n!==mn);if(o.length){const q=rnd(o);sv.members.push(q);sv.messages.push({s:1,t:q+" joined the sky"})}}const ms=sv.members.filter(n=>n!==mn);if(ms.length)sv.messages.push({n:rnd(ms),t:rnd(CHATL)});renderSkyChat()},3800)}
-function leaveSky(){clearInterval(svT);sv=null;$("#sk-sky").classList.add("hidden");$("#sk-list").classList.remove("hidden");renderSk();renderHome()}
+function leaveSky(){clearInterval(svT);sv=null;$("#sky").classList.remove("is-open");$("main").classList.remove("sky-fullscreen");$("#sk-sky").classList.add("hidden");$("#sk-list").classList.remove("hidden");renderSk();renderHome()}
 $("#sv-leave").onclick=leaveSky;
 function sendSv(){const i=$("#sv-chat-input"),v=i.value.trim();if(!v||!sv)return;sv.messages.push({n:mn,t:v});i.value="";gain(5);renderSkyChat()}
 $("#sv-chat-send").onclick=sendSv;$("#sv-chat-input").addEventListener("keydown",e=>{if(e.key==="Enter")sendSv()});
