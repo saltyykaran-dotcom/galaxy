@@ -1,0 +1,245 @@
+const $=s=>document.querySelector(s),rnd=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const AW={first:["🎬","First connection",""],friend:["🤝","Friend made",""]};
+const got=new Set();let xp=0;
+const COL=["#b98cff","#ffb48a","#7ee8c7","#ff6f9c","#8cc7ff"];
+const av=(el,n)=>{el.textContent=n[0];el.style.background=COL[n.charCodeAt(0)%5]};
+function gain(n){xp+=n;renderProf();const l=Math.floor(xp/100)+1;$("#lv").textContent=l;$("#xpt").textContent=xp;$("#xpb").style.width=(xp%100)+"%"}
+function award(k){if(got.has(k))return;got.add(k);gain(40);toast("Award earned: "+AW[k][1]);renderAw()}
+function renderAw(){}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2200)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));$("main").classList.toggle("sky-fullscreen",b.dataset.t==="sky"&&$("#sky").classList.contains("is-open"))});
+
+const NAMES=["Aarav","Meera","Kabir","Ananya","Zoya","Rohan"];
+const OPEN=["Hey! Where are you from?","Hi there. How is your day going?","Hello! What are you up to?"],REPL=["Haha, nice. Tell me more.","Interesting, what got you into it?","Same here, honestly.","Okay, what is your favourite part?","No way. Really?"];
+let mode="text",pn,iv,sec=0,timers=[];
+const show=id=>["sp-setup","sp-wait","sp-play","sp-end"].forEach(x=>$("#"+x).classList.toggle("hidden",x!==id));
+const clr=()=>{timers.forEach(clearTimeout);timers=[];clearInterval(iv)};
+[["💬 Text","text"],["🎙️ Voice","voice"]].forEach(([l,m],k)=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.setAttribute("aria-pressed",k===0);b.onclick=()=>{mode=m;[...$("#modes").children].forEach(c=>c.setAttribute("aria-pressed",c===b))};$("#modes").appendChild(b)});
+function add(t,cls,who){const L=$("#log"),d=document.createElement("div");if(cls==="sys"){d.className="sys";d.textContent=t}else{d.className="m "+(cls||"");const a=document.createElement("div");a.className="av";av(a,who||"Y");const b=document.createElement("div");b.className="b";b.textContent=t;d.append(a,b)}L.appendChild(d);L.scrollTop=1e5}
+function setView(v){mode=v;$("#sp-text").classList.toggle("hidden",v!=="text");$("#sp-voice").classList.toggle("hidden",v!=="voice");clearInterval(iv);
+ if(v==="voice"){sec=0;$("#k-time").textContent="0:00";av($("#k-av"),pn);iv=setInterval(()=>{sec++;$("#k-time").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")},1000);stat("voice")}else $("#msg").focus()}
+function connect(){clr();pn=rnd(NAMES);av($("#sp-av"),pn);$("#log").innerHTML="";add("You are connected. Say hi!","sys");show("sp-play");setView(mode);stat("chats");timers.push(setTimeout(()=>add(rnd(OPEN),"",pn),1000))}
+const find=ms=>{clr();show("sp-wait");timers.push(setTimeout(connect,ms))};
+$("#sp-go").onclick=()=>find(1800);
+$("#next").onclick=$("#k-next").onclick=()=>find(1400);
+function send(){const i=$("#msg"),v=i.value.trim();if(!v)return;add(v,"me");i.value="";gain(5);
+ const t=document.createElement("div");t.className="m";t.innerHTML='<div class="b typing"><b></b><b></b><b></b></div>';$("#log").appendChild(t);$("#log").scrollTop=1e5;
+ timers.push(setTimeout(()=>{t.remove();add(rnd(REPL),"",pn)},900+Math.random()*900))}
+$("#send").onclick=send;$("#msg").onkeydown=e=>{if(e.key==="Enter")send()};
+$("#to-voice").onclick=()=>setView("voice");$("#k-text").onclick=()=>setView("text");
+$("#end").onclick=$("#k-end").onclick=()=>{clr();$("#rv-name").textContent=pn;av($("#rv-av"),pn);show("sp-end");award("first")};
+$("#rv-friend").onclick=()=>{award("friend");addFriend(pn)};$("#rv-again").onclick=()=>show("sp-setup");
+$("#k-mute").onclick=function(){const m=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",m);this.textContent=m?"🔇":"🎙️";toast(m?"You are muted":"Mic is on")};
+$("#k-video").onclick=()=>{toast("Asked for video. Waiting for a yes…");setTimeout(()=>toast(pn+" said yes. Video would start here."),1800)};
+/* feed + profile */
+let photo="";
+function paint(el,name,m){if(m&&photo){el.textContent="";el.style.background='url("'+photo+'") center/cover'}else av(el,name)}
+function readImg(f,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.85))};i.src=r.result};r.readAsDataURL(f)}
+const ST={chats:0,voice:0,glimpses:0,posts:0};
+const me=()=>$("#p-name").value.trim()||"Guest";
+function stat(k){ST[k]++;renderProf()}
+function renderProf(){const lv=Math.floor(xp/100)+1;$("#p-stats").innerHTML=[["Level",lv],["XP",xp],["Chats",ST.chats],["Calls",ST.voice],["Glimpses",ST.glimpses],["Posts",ST.posts]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}
+const INT=["Music","Movies","Tech","Travel","Food","Gaming","Books","Fitness"],mine=new Set(["Music"]);
+INT.forEach(t=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.setAttribute("aria-pressed",mine.has(t));b.onclick=()=>{mine.has(t)?mine.delete(t):mine.add(t);b.setAttribute("aria-pressed",mine.has(t))};$("#p-chips").appendChild(b)});
+$("#p-name").oninput=()=>paint($("#p-av"),me(),1);paint($("#p-av"),me(),1);
+$("#p-save").onclick=()=>{$("#me-n").textContent=me();fd();toast("Profile saved")};
+const posts=[
+ ["Meera","Played a lighthouse mystery last night and stayed up too late. Worth it.",0,248,63],
+ ["Kabir","Nervous before my first scene. It started with a troll and a bridge, and it went great.",0,221,58],
+ ["Zoya","Two strangers, one rainy cafe, one hour. Slice of life scenes are underrated.",0,205,47],
+ ["Aarav","A tiny reminder: the best stories happen when you let someone surprise you.",0,194,42],
+ ["Ananya","Our music sky turned into an impromptu songwriting session. Still smiling.",0,182,51],
+ ["Rohan","Made a new friend over a very serious debate about the best movie ending.",0,171,39],
+ ["Isha","First time hosting a sky. Everyone made it feel so welcoming.",0,163,44],
+ ["Neel","Tonight's sky was full of book recommendations. My reading list is doomed.",0,154,36],
+ ["Sana","A stranger shared a story that genuinely made my day. That's the magic.",0,147,33],
+ ["Veer","Who knew a five-minute chat could turn into an hour of laughter?",0,139,31]
+],liked=new Set();
+function fd(){$("#posts").innerHTML=posts.map((p,i)=>`<div class="post"><div class="av" data-n="${esc(p[0])}"${p[2]?' data-m="1"':''}></div><div><b>${esc(p[0])}</b><p>${esc(p[1])}</p><button class="pb" data-l="${i}">${liked.has(i)?"♥ Liked":"♡ Like"}</button><button class="pb m2" data-c="${i}">💬 Say hi</button>${p[2]?"":`<button class="pb m3" data-f="${i}">➕ Add friend</button>`}</div></div>`).join("");
+ document.querySelectorAll(".post .av").forEach(e=>paint(e,e.dataset.n,e.dataset.m));
+ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{liked.add(+b.dataset.l);posts[+b.dataset.l][3]++;fd();renderHome()});
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{document.querySelector("nav button[data-t=spark]").click();toast("Start a LARP chat to meet someone new")})
+ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>addFriend(posts[+b.dataset.f][0]));
+ renderHome()}
+function renderHome(){
+ const cg=$("#home-cloud-grid");if(cg){cg.innerHTML="";skies.slice(0,4).forEach(k=>{const b=document.createElement("button");b.className="skc";b.style.background=sk0(k).g;b.innerHTML=skCard(k,5,"Enter sky →");b.onclick=()=>{document.querySelector('nav button[data-t="sky"]').click();openSky(k)};cg.appendChild(b)})}
+ const tp=$("#top-posts");if(tp){const ranked=posts.map((p,i)=>({p,i,score:(p[3]||0)+(p[4]||0)})).sort((a,b)=>b.score-a.score).slice(0,10);tp.innerHTML=ranked.map(({p,i},rank)=>`<article class="top-post"><span class="rank">${String(rank+1).padStart(2,"0")}</span><div class="av" data-home-av="${esc(p[0])}"></div><div class="top-body"><b>${esc(p[0])}</b><p>${esc(p[1])}</p><div class="top-meta"><span>♥ ${p[3]||0} likes</span><span>💬 ${p[4]||0} comments</span><span>Total ${((p[3]||0)+(p[4]||0)).toLocaleString()} interactions</span></div></div></article>`).join("");tp.querySelectorAll("[data-home-av]").forEach(e=>av(e,e.dataset.homeAv))}
+}
+$("#home-all-skies").onclick=()=>document.querySelector('nav button[data-t="sky"]').click();
+$("#home-open-feed").onclick=()=>document.querySelector('nav button[data-t="feed"]').click();
+$("#post").onclick=()=>{const t=$("#np").value.trim();if(!t)return;posts.unshift([me(),t,1]);liked.clear();$("#np").value="";stat("posts");gain(10);fd()};
+renderProf();
+
+/* profile photo */
+$("#p-ph").onclick=()=>$("#p-file").click();
+$("#p-file").onchange=e=>{const f=e.target.files[0];if(!f)return;readImg(f,u=>{photo=u;$("#p-rm").classList.remove("hidden");$("#p-ph").textContent="📷 Change photo";paint($("#p-av"),me(),1);fd();toast("Photo updated")});e.target.value=""};
+$("#p-rm").onclick=()=>{photo="";$("#p-rm").classList.add("hidden");$("#p-ph").textContent="📷 Add photo";paint($("#p-av"),me(),1);fd()};
+paint($("#p-av"),me(),1);
+/* glimpses: pictures that last 24 hours */
+const H=36e5,DAY=864e5,gls=[{n:"Meera",bg:"linear-gradient(135deg,#ffb48a,#ff6f9c)",e:"☕",c:"Morning coffee run",t:Date.now()-3*H},{n:"Kabir",bg:"linear-gradient(135deg,#7ee8c7,#5b8cff)",e:"🌆",c:"Walk home after work",t:Date.now()-9*H},{n:"Zoya",bg:"linear-gradient(135deg,#b98cff,#2a1659)",e:"📚",c:"Library hour",t:Date.now()-20*H}];
+const left=g=>{const m=Math.max(0,Math.round((DAY-(Date.now()-g.t))/6e4));return Math.floor(m/60)+"h "+m%60+"m left"};
+function fill(el,g){if(g.img){el.style.background='url("'+g.img+'") center/cover';el.textContent=""}else{el.style.background=g.bg;el.textContent=g.e}}
+function renderGl(){const B=$("#stories");B.innerHTML="";
+ const a=document.createElement("button");a.className="st add";a.innerHTML='<div class="av">＋</div>Add yours';a.onclick=()=>$("#gl-file").click();B.appendChild(a);
+ gls.filter(g=>Date.now()-g.t<DAY).forEach(g=>{const b=document.createElement("button"),d=document.createElement("div");b.className="st";d.className="av";fill(d,g);b.append(d,g.mine?"You":g.n);b.onclick=()=>openG(g);B.appendChild(b)})}
+let gi=0,gl=[],sx=null;
+function showG(d){const g=gl[gi],p=$("#gv-pic");fill(p,g);p.style.fontSize="96px";$("#gv-n").textContent="Posted by "+(g.mine?"You":g.n);$("#gv-t").textContent=left(g);$("#gv-c").textContent=g.c||"";$("#gv-like").textContent=g.liked?"♥ Liked":"♡ Like";$("#gv-seg").innerHTML=gl.map((_,k)=>`<i class="${k<=gi?"on":""}"></i>`).join("");
+ p.style.setProperty("--d",(d||0)*60+"px");p.classList.remove("go");void p.offsetWidth;if(d)p.classList.add("go")}
+function openG(g){gl=gls.filter(x=>Date.now()-x.t<DAY);gi=Math.max(0,gl.indexOf(g));showG(0);$("#gv").classList.remove("hidden");$("#gv-x").focus()}
+function closeG(){$("#gv").classList.add("hidden")}
+function stepG(d){const n=gi+d;if(n<0)return;if(n>=gl.length){closeG();return}gi=n;showG(d)}
+$("#gv-like").onclick=()=>{const g=gl[gi];g.liked=!g.liked;g.likes=(g.likes||0)+(g.liked?1:-1);$("#gv-like").textContent=g.liked?"♥ Liked":"♡ Like";toast(g.liked?"You liked this glimpse":"Like removed")};
+$("#gv-reply").onclick=()=>{const g=gl[gi];if(g.mine){toast("This is your glimpse");return}if(!fr.includes(g.n))addFriend(g.n);toast("You can continue the conversation from Chat")};
+$("#gv-share").onclick=()=>{const g=gl[gi];const shareText="Galaxy glimpse by "+(g.mine?"me":g.n)+": "+(g.c||"A moment from today");if(navigator.clipboard?.writeText)navigator.clipboard.writeText(shareText).then(()=>toast("Glimpse details copied")).catch(()=>toast(shareText));else toast(shareText)};
+$("#gv-x").onclick=closeG;$("#gv-p").onclick=()=>stepG(-1);$("#gv-nx").onclick=()=>stepG(1);
+$("#gv").onclick=e=>{if(e.target.id==="gv")closeG()};
+document.addEventListener("keydown",e=>{if($("#gv").classList.contains("hidden"))return;if(e.key==="ArrowRight")stepG(1);if(e.key==="ArrowLeft")stepG(-1);if(e.key==="Escape")closeG()});
+$("#gvc").addEventListener("pointerdown",e=>{sx=e.clientX});
+$("#gvc").addEventListener("pointerup",e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50)stepG(dx<0?1:-1)});
+$("#gvc").addEventListener("pointercancel",()=>{sx=null});
+let pend="";
+$("#gl-file").onchange=e=>{const f=e.target.files[0];if(!f)return;readImg(f,u=>{pend=u;$("#gl-prev").style.background='url("'+u+'") center/cover';$("#gl-cap").value="";$("#gl-comp").classList.remove("hidden")});e.target.value=""};
+$("#gl-share").onclick=()=>{gls.unshift({n:me(),mine:1,img:pend,c:$("#gl-cap").value.trim(),t:Date.now()});$("#gl-comp").classList.add("hidden");renderGl();stat("glimpses");gain(15);toast("Glimpse posted. It lasts 24 hours.")};
+$("#gl-cancel").onclick=()=>$("#gl-comp").classList.add("hidden");
+renderGl();setInterval(renderGl,6e4);
+
+/* friends + chat */
+const fr=[],th={},unread={},FREPL=["Haha, same!","Tell me more about that.","That made my day.","Wait, really?","We should talk again soon.","Okay, I am curious now.","Ha, I was just thinking that."];
+let cur=null;
+const viewing=()=>$("#chat").classList.contains("on");
+function badge(){const n=Object.values(unread).reduce((a,b)=>a+b,0);$("#bdg").textContent=n;$("#bdg").classList.toggle("hidden",!n)}
+function addFriend(n){if(fr.includes(n)){toast(n+" is already your friend");return}fr.push(n);th[n]=[];unread[n]=0;renderFl();toast(n+" is now your friend");setTimeout(()=>incoming(n,"Hey! Glad we connected 👋"),3500)}
+function incoming(n,t){const m={me:0,t};th[n].push(m);if(cur===n&&viewing())showMsg(n,m);else{unread[n]++;toast(n+": "+t.slice(0,32))}renderFl();badge()}
+function renderFl(){const L=$("#fl");L.innerHTML="";if(!fr.length){L.innerHTML='<p class="empty">No friends yet. Add someone after a LARP chat or from the Feed.</p>';return}
+ fr.forEach(n=>{const b=document.createElement("button"),a=document.createElement("div"),d=document.createElement("div"),bn=document.createElement("b"),sm=document.createElement("small"),last=th[n][th[n].length-1];
+  b.className="fr";if(n===cur)b.setAttribute("aria-current","true");a.className="av";av(a,n);d.className="t";bn.textContent=n;sm.textContent=last?(last.me?"You: ":"")+last.t:"Say hi";d.append(bn,sm);b.append(a,d);
+  if(unread[n]){const u=document.createElement("i");u.className="u";b.appendChild(u)}b.onclick=()=>openC(n);L.appendChild(b)})}
+function showMsg(n,m){const L=$("#clog"),d=document.createElement("div"),a=document.createElement("div"),b=document.createElement("div");d.className="m"+(m.me?" me":"");a.className="av";m.me?paint(a,me(),1):av(a,n);b.className="b";b.textContent=m.t;d.append(a,b);L.appendChild(d);L.scrollTop=1e5}
+function openC(n){cur=n;unread[n]=0;$("#cv-empty").classList.add("hidden");$("#cvin").classList.remove("hidden");$("#cht").classList.add("open");av($("#cv-av"),n);$("#cv-n").textContent=n;$("#clog").innerHTML="";th[n].forEach(m=>showMsg(n,m));renderFl();badge()}
+function csend(){const i=$("#cmsg"),v=i.value.trim();if(!v||!cur)return;const n=cur,m={me:1,t:v};th[n].push(m);showMsg(n,m);i.value="";gain(5);renderFl();
+ const t=document.createElement("div");t.className="m";t.innerHTML='<div class="b typing"><b></b><b></b><b></b></div>';$("#clog").appendChild(t);$("#clog").scrollTop=1e5;
+ setTimeout(()=>{t.remove();incoming(n,rnd(FREPL))},1200+Math.random()*1200)}
+$("#csend").onclick=csend;$("#cmsg").onkeydown=e=>{if(e.key==="Enter")csend()};
+$("#cv-back").onclick=()=>$("#cht").classList.remove("open");
+document.querySelector("nav button[data-t=chat]").addEventListener("click",()=>{if(cur)openC(cur)});
+["Meera","Kabir"].forEach(n=>{fr.push(n);th[n]=[];unread[n]=0});
+th.Meera.push({me:0,t:"Hey! Are you around this weekend?"});unread.Meera=1;
+th.Kabir.push({me:1,t:"That was a fun chat yesterday."},{me:0,t:"Same! Let’s talk again soon."});
+renderFl();badge();
+
+/* Sky: skies with a mic square inside a listener square */
+const SKN=["Aarav","Meera","Kabir","Ananya","Zoya","Rohan","Dev","Isha","Neel","Sana","Veer","Tara"];
+const skies=[
+ {name:"Midnight Talkers",topic:"Music",host:"Aarav",spk:["Aarav","Meera"],lis:["Kabir","Zoya","Rohan","Ananya","Dev","Isha"],messages:[{n:"Aarav",t:"Welcome in! What song has been on repeat lately?"},{n:"Meera",t:"I have a whole playlist ready."}]},
+ {name:"Study Hall",topic:"Books",host:"Zoya",spk:["Zoya","Kabir"],lis:["Aarav","Neel","Sana","Veer"],messages:[{n:"Zoya",t:"Share what you are studying today."},{n:"Kabir",t:"Taking a short break before the next chapter."}]},
+ {name:"Late Night Movies",topic:"Movies",host:"Rohan",spk:["Rohan"],lis:["Tara","Meera","Dev","Isha","Ananya"],messages:[{n:"Rohan",t:"No spoilers — what are we watching?"}]},
+ {name:"Creative Corner",topic:"Art",host:"Isha",spk:["Isha","Sana"],lis:["Neel","Tara","Aarav"],messages:[{n:"Isha",t:"Show-and-tell: what are you making this week?"},{n:"Sana",t:"I am collecting ideas for a tiny photo project."}]},
+ {name:"The Weekend Plan",topic:"Travel",host:"Veer",spk:["Veer","Tara"],lis:["Kabir","Rohan","Meera"],messages:[{n:"Veer",t:"Dream weekend trip — where would you go?"}]},
+ {name:"Quiet Company",topic:"Chill",host:"Neel",spk:["Neel"],lis:["Zoya","Dev","Sana","Isha"],messages:[{n:"Neel",t:"A calm corner to unwind. How has your day been?"}]}
+];
+const SKYS={night:{n:"Night",e:"🌙",g:"linear-gradient(160deg,rgba(40,55,130,.38),rgba(185,140,255,.12))",r:"rgba(110,125,255,.18)",c:"radial-gradient(circle at 35% 30%,#fff,#dfe6ff 50%,#9aa8e8)"},dawn:{n:"Dawn",e:"🌅",g:"linear-gradient(160deg,rgba(255,180,138,.3),rgba(185,140,255,.2))",r:"rgba(255,180,138,.18)",c:"radial-gradient(circle at 35% 30%,#fff1d6,#ffb48a 55%,#ff6f9c)"},sunset:{n:"Sunset",e:"🌇",g:"linear-gradient(160deg,rgba(255,111,156,.3),rgba(255,160,90,.18))",r:"rgba(255,111,156,.18)",c:"radial-gradient(circle at 35% 30%,#fff7c5,#ff9a5c 55%,#d94a6b)"},aurora:{n:"Aurora",e:"✨",g:"linear-gradient(160deg,rgba(126,232,199,.28),rgba(185,140,255,.2))",r:"rgba(126,232,199,.18)",c:"radial-gradient(circle at 35% 30%,#eafff8,#7ee8c7 55%,#7a6bff)"},storm:{n:"Storm",e:"⛈️",g:"linear-gradient(160deg,rgba(90,105,140,.4),rgba(40,45,70,.3))",r:"rgba(140,160,200,.16)",c:"radial-gradient(circle at 35% 30%,#e8eefc,#8fa0c8 55%,#4b5778)"},day:{n:"Sunny day",e:"☀️",g:"linear-gradient(160deg,rgba(140,199,255,.32),rgba(255,211,109,.16))",r:"rgba(255,211,109,.16)",c:"radial-gradient(circle at 35% 30%,#fff7c5,#ffd36d 48%,#ef984f)"}};
+const sk0=k=>SKYS[k.sty]||SKYS.night;
+skies.forEach(k=>{const c1={name:k.host+"’s cloud",owner:1,host:k.host,spk:k.spk,lis:k.lis,messages:k.messages},used=new Set([...k.spk,...k.lis]),free=SKN.filter(n=>!used.has(n)),h=free[0]||k.lis[0],c2={name:"Chill cloud",host:h,spk:[h],lis:free.slice(1,3),messages:[{n:h,t:"Come hang out, no pressure."}]};k.clouds=[c1,c2];k.members=[...new Set([...used,...free.slice(0,3)])];k.messages=[{n:k.host,t:"Welcome to my sky! Chat here or pick a cloud below."}];delete k.spk;delete k.lis});
+skies.forEach((k,i)=>{k.clouds.forEach(c=>{c.t0=k.t0=Date.now()-[42,18,67,9][i%4]*6e4;c.sky=k;c.sty=["night","dawn","sunset","aurora"][i%4]});k.t0=Date.now()-[42,18,67,9][i%4]*6e4;k.sty=["night","dawn","sunset","aurora"][i%4]});
+const clk=k=>new Date(k.t0).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const fmtD=t=>{const x=Math.max(0,Math.floor((Date.now()-t)/1e3)),h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60,z=v=>String(v).padStart(2,"0");return h?h+":"+z(m)+":"+z(q):m+":"+z(q)};
+setInterval(()=>document.querySelectorAll("[data-dur]").forEach(e=>e.textContent=fmtD(+e.dataset.dur)),1000);
+const skCard=(k,max,tail)=>{const people=k.members;return `<span class="tp">${sk0(k).e} ${sk0(k).n} sky · ${esc(k.topic)}</span><b style="font:700 19px var(--serif)">${esc(k.name)}</b><small>☁️ ${esc(k.host)}’s sky</small><div class="cloud-avatars">${people.slice(0,max).map(n=>`<i style="background:${COL[n.charCodeAt(0)%5]}">${esc(n[0])}</i>`).join("")}</div><div class="cloud-meta"><span class="cloud-live">● LIVE NOW</span><span class="cloud-count">${people.length} here · ${k.clouds.length} clouds</span></div><span class="cloud-open">${tail}</span>`};
+const CHATL=["Love this topic!","Haha same 😄","Hello everyone 👋","Great point!","Listening in, this is fun","Who else is up late?","Agree 100%","Tell us more!"];
+const landing=new Set(),RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const ctr=(el,box)=>{const a=el.getBoundingClientRect();return[a.left+a.width/2-box.left,a.top+a.height/2-box.top]};
+const avOf=(sel,n)=>{const e=[...document.querySelectorAll(sel)].find(x=>x.title===n);return e&&e.querySelector(".av")};
+function note(t){cs.messages=cs.messages||[];cs.messages.push({s:1,t});renderChat()}
+function renderChat(){const L=$("#sky-chat-log");if(!L||!cs)return;cs.messages=cs.messages||[];L.innerHTML=cs.messages.slice(-60).map(m=>m.s?`<div class="sky-sys">${esc(m.t)}</div>`:`<div class="sky-msg ${m.n===mn?"mine":""}"><b>${esc(m.n===mn?"You":m.n)}</b><p>${esc(m.t)}</p></div>`).join("");L.scrollTop=L.scrollHeight;const all=[...cs.spk,...cs.lis];$("#sky-chat-count").textContent=all.length+" in this cloud";$("#sky-chat-who").textContent="Chatting: "+all.slice(0,5).map(n=>n===mn?"You":n).join(", ")+(all.length>5?" +"+(all.length-5)+" more":"")}
+function mkRk(withAv){const r=document.createElement("div");r.className="rk";r.innerHTML='<i class="tr"></i>'+(withAv?'<span class="ra"></span>':"")+'<span class="em">🚀</span>';$("#sqo").appendChild(r);return r}
+const T=(x,y,d,s)=>`translate(${x}px,${y}px) rotate(${d}rad) scale(${s})`;
+/* member who asked for the mic sends a rocket to the host */
+function sendReq(n){const s=avOf("#sqo>.pa",n),t=avOf("#spk .pa",cs.host);if(!s||!t||RM)return;const box=$("#sqo").getBoundingClientRect(),[sx,sy]=ctr(s,box),[ex,ey]=ctr(t,box),d=Math.atan2(ey-sy,ex-sx),r=mkRk(0);
+ r.animate([{transform:T(sx,sy,d,.7),opacity:1},{transform:T(ex,ey,d,1),opacity:1,offset:.85},{transform:T(ex,ey,d,1.6),opacity:0}],{duration:1100,easing:"cubic-bezier(.4,0,.3,1)",fill:"forwards"}).onfinish=()=>{r.remove();const h=avOf("#spk .pa",cs&&cs.host);if(h){h.parentElement.classList.add("arrive");setTimeout(()=>h.parentElement.classList.remove("arrive"),1000)}}}
+/* accepted: the person turns into a rocket and flies into the inner circle */
+function flyIn(en){const n=en.name,tg=avOf("#spk .pa",n);if(!tg)return;if(RM)return;const box=$("#sqo").getBoundingClientRect(),W=box.width,a=th0+en.slot*2*Math.PI/MAXO,sx=W*(.5+.43*Math.cos(a)),sy=W*(.5+.43*Math.sin(a));
+ landing.add(n);tg.parentElement.classList.add("pending");
+ const[ex,ey]=ctr(tg,box),d=Math.atan2(ey-sy,ex-sx),r=mkRk(1),ra=r.querySelector(".ra"),em=r.querySelector(".em");
+ n===mn?paint(ra,mn,1):av(ra,n);ra.style.transform="rotate("+(-d)+"rad)";em.style.opacity=0;
+ ra.animate([{opacity:1,transform:ra.style.transform+" scale(1)"},{opacity:0,transform:ra.style.transform+" scale(.3)"}],{duration:380,delay:120,fill:"forwards"});
+ em.animate([{opacity:0,transform:"rotate(45deg) scale(.3)"},{opacity:1,transform:"rotate(45deg) scale(1)"}],{duration:380,delay:120,fill:"forwards"});
+ r.querySelector(".tr").animate([{opacity:0},{opacity:0,offset:.25},{opacity:1}],{duration:1800,fill:"forwards"});
+ r.animate([{transform:T(sx,sy,d,1),offset:0},{transform:T(sx,sy,d,1.2),offset:.22,easing:"cubic-bezier(.5,0,.25,1)"},{transform:T(ex,ey,d,1),offset:1}],{duration:1800,fill:"forwards"}).onfinish=()=>{r.remove();landing.delete(n);const t2=[...document.querySelectorAll("#spk .pa")].find(x=>x.title===n);if(t2){t2.classList.remove("pending");t2.classList.add("arrive");setTimeout(()=>t2.classList.remove("arrive"),1400)}}}
+const MAXI=10,MAXO=20;let cs=null,mn="",reqs=[],skt=[],muted=false,skTopic="Music";
+const role=()=>!cs?null:cs.host===mn?"host":cs.spk.includes(mn)?"speaker":"listener";
+function renderSk(){const g=$("#sk-grid");g.innerHTML="";skies.forEach(k=>{const b=document.createElement("button");b.className="skc";b.style.background=sk0(k).g;b.innerHTML=skCard(k,6,"Enter sky →");b.onclick=()=>openSky(k);g.appendChild(b)})}
+function pa(n,cls){const b=document.createElement("button"),a=document.createElement("div"),l=document.createElement("span");b.className="pa "+cls;b.title=n;a.className="av";n===mn?paint(a,mn,1):av(a,n);l.textContent=n===mn?"You":n;
+ const ic=(c,t)=>{const i=document.createElement("i");i.className=c;i.textContent=t;a.appendChild(i)};
+ if(cls==="in"&&landing.has(n))b.classList.add("pending");if(n===cs.host)ic("hd","👑");if(reqs.includes(n))ic("hd","✋");if(cls==="in"&&n===mn&&muted)ic("mk","🔇");
+ b.append(a,l);b.onclick=()=>{if(role()!=="host"||n===mn||n===cs.host)return;cs.spk.includes(n)?demote(n):promote(n)};return b}
+function promote(n){if(cs.spk.length>=MAXI&&!cs.spk.includes(n)){toast("The inner circle is full (10 max)");return}cs.sl=cs.sl||{};if(cs.sl[n]===undefined)cs.sl[n]=slotFor(cs.sl);const fromSlot=cs.sl[n];cs._rocketEntry={name:n,slot:fromSlot};(cs.messages=cs.messages||[]).push({s:1,t:n+" is now on the mic 🚀"});cs.lis=cs.lis.filter(x=>x!==n);reqs=reqs.filter(x=>x!==n);if(!cs.spk.includes(n))cs.spk.push(n);renderRoom()}
+function demote(n){if(cs.lis.length>=MAXO){toast("The outer circle is full (20 max)");return}cs.spk=cs.spk.filter(x=>x!==n);if(!cs.lis.includes(n))cs.lis.push(n);renderRoom()}
+function renderRoom(){document.querySelectorAll("#sqo>.pa").forEach(e=>e.remove());const sp=$("#spk");sp.innerHTML="";sp.className="spk "+(cs.spk.length>7?"h":cs.spk.length>4?"m":"");cs.spk.forEach(n=>sp.appendChild(pa(n,"in")));
+ cs.sl=cs.sl||{};Object.keys(cs.sl).forEach(n=>{if(!cs.lis.includes(n))delete cs.sl[n]});const L=cs.lis;L.forEach(n=>{if(cs.sl[n]===undefined)cs.sl[n]=slotFor(cs.sl);const e=pa(n,"out");e.dataset.s=cs.sl[n];$("#sqo").appendChild(e)});
+ placeInner();place();
+ if(cs._rocketEntry){const en=cs._rocketEntry;cs._rocketEntry=null;flyIn(en)}
+ $("#rm-n").textContent=cs.name;{const st=sk0(cs),sc=document.querySelector(".sun-core");$("#sqo").style.background="radial-gradient(circle,"+st.r+",transparent 70%)";sc.textContent=st.e;sc.style.background=st.c}$("#rm-o").innerHTML="☁️ Cloud by "+esc(cs.host)+" · in "+esc(cs.sky.host)+"’s "+sk0(cs).e+" "+sk0(cs).n+" sky · started "+clk(cs)+" · call <b data-dur=\""+cs.t0+"\">"+fmtD(cs.t0)+"</b>";$("#rm-m").textContent="Hosted by "+(cs.host===mn?"you":cs.host)+" · "+cs.spk.length+"/"+MAXI+" on the mic · "+L.length+"/"+MAXO+" listening";
+ $("#rm-leave").textContent=role()==="host"?"End cloud":"Back to sky";
+ const r=role(),c=$("#rm-ctl");c.innerHTML="";
+ const mk=(t,cls,f)=>{const b=document.createElement("button");b.className=cls;b.textContent=t;b.onclick=f;c.appendChild(b)};
+ if(r==="listener"){const asked=reqs.includes(mn);mk(asked?"✋ Cancel request":"🚀 Request mic",asked?"ghost":"cta",asked?()=>{reqs=reqs.filter(x=>x!==mn);renderRoom()}:askMic)}
+ else{mk(muted?"🔇 Unmute":"🎙️ Mute","ghost",()=>{muted=!muted;renderRoom()});if(r==="speaker")mk("⬇️ Step down","ghost",()=>{demote(mn)})}
+ $("#rm-hint").textContent=r==="host"?"You are the host. Tap a person to give or take the mic, or allow requests below.":r==="speaker"?"You have the mic. Mute yourself when you are not talking.":"You are listening. Send a rocket to the host to ask for the mic.";
+ const P=$("#rm-req"),R=$("#rq");P.classList.toggle("hidden",r!=="host");R.innerHTML="";
+ if(r==="host"){if(!reqs.length)R.innerHTML='<small style="color:var(--mute)">No requests yet.</small>';
+  reqs.forEach(n=>{const d=document.createElement("div"),s2=document.createElement("span"),w=document.createElement("div"),a=document.createElement("button"),x=document.createElement("button");d.className="tg";s2.textContent="✋ "+n;w.className="bar";w.style.margin="0";a.className="cta";a.textContent="Allow";a.style.padding="8px 16px";a.onclick=()=>promote(n);x.className="ghost";x.textContent="Deny";x.onclick=()=>{reqs=reqs.filter(q=>q!==n);renderRoom()};w.append(a,x);d.append(s2,w);R.appendChild(d)})}}
+function askMic(){reqs.push(mn);renderRoom();sendReq(mn);note(mn+" sent a rocket 🚀 asking for the mic");toast("Rocket sent 🚀 Waiting for "+cs.host+"…");
+ skt.push(setTimeout(()=>{if(!cs||!reqs.includes(mn))return;if(cs.spk.length>=MAXI){reqs=reqs.filter(x=>x!==mn);toast("The inner circle is full, so you could not be added");renderRoom()}else if(Math.random()<.85){toast(cs.host+" accepted your rocket 🚀");promote(mn)}else{reqs=reqs.filter(x=>x!==mn);toast(cs.host+" is not giving out the mic right now");renderRoom()}},2800+Math.random()*1800))}
+function joinSk(k){mn=me();if(k.host!==mn&&!k.spk.includes(mn)&&!k.lis.includes(mn)&&k.lis.length>=MAXO){toast("This cloud is full. Try another one.");return}muted=false;cs=k;reqs=[];if(!k.spk.includes(mn)&&!k.lis.includes(mn))k.lis.push(mn);
+ $("#sk-list").classList.add("hidden");$("#sk-sky").classList.add("hidden");$("#sk-room").classList.remove("hidden");renderRoom();gain(10);skt.push(setInterval(()=>{if(!cs)return;const ms=[...cs.spk,...cs.lis].filter(n=>n!==mn);if(!ms.length)return;cs.messages=cs.messages||[];cs.messages.push({n:rnd(ms),t:rnd(CHATL)});renderChat()},6500));
+ skt.push(setInterval(()=>{const ps=[...document.querySelectorAll(".spk .pa")].filter(e=>e.dataset.x!=="1");if(!ps.length)return;const e=rnd(ps);if(e.title===mn&&muted)return;e.classList.add("sp");setTimeout(()=>e.classList.remove("sp"),900)},1100));
+ skt.push(setInterval(()=>{if(!cs)return;const open=SKN.filter(n=>n!==mn&&!cs.spk.includes(n)&&!cs.lis.includes(n));if(open.length&&cs.lis.length<MAXO){const q=rnd(open);cs.lis.push(q);(cs.messages=cs.messages||[]).push({s:1,t:q+" joined the cloud"});renderRoom()}},5000));
+ if(k.host===mn)skt.push(setInterval(()=>{if(!cs)return;const c=cs.lis.filter(n=>!reqs.includes(n));if(c.length&&reqs.length<3){const q=rnd(c);reqs.push(q);renderRoom();sendReq(q);note(q+" sent a rocket 🚀 asking for the mic")}},7000))}
+function leaveSk(){skt.forEach(clearInterval);skt=[];document.querySelectorAll(".rk").forEach(e=>e.remove());landing.clear();if(role()==="host"){const a=cs.sky.clouds;a.splice(a.indexOf(cs),1)}else{cs.lis=cs.lis.filter(x=>x!==mn);cs.spk=cs.spk.filter(x=>x!==mn)}cs=null;reqs=[];$("#sk-room").classList.add("hidden");if(sv){$("#sk-sky").classList.remove("hidden");renderSky()}else $("#sk-list").classList.remove("hidden");renderSk();renderHome()}
+$("#sky-chat-send").onclick=sendSkyMessage;
+$("#sky-chat-input").addEventListener("keydown",e=>{if(e.key==="Enter")sendSkyMessage()});
+function sendSkyMessage(){if(!cs)return;const input=$("#sky-chat-input"),value=input.value.trim();if(!value)return;cs.messages=cs.messages||[];cs.messages.push({n:mn,t:value});input.value="";renderChat()}
+$("#rm-leave").onclick=leaveSk;
+INT.forEach((t,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=t;b.setAttribute("aria-pressed",i===0);b.onclick=()=>{skTopic=t;[...$("#sk-chips").children].forEach(c=>c.setAttribute("aria-pressed",c===b))};$("#sk-chips").appendChild(b)});
+let skStyle="night";
+Object.entries(SKYS).forEach(([id,v])=>{const b=document.createElement("button");b.className="chip";b.textContent=v.e+" "+v.n;b.setAttribute("aria-pressed",id===skStyle);b.onclick=()=>{skStyle=id;[...$("#sk-styles").children].forEach(c=>c.setAttribute("aria-pressed",c===b))};$("#sk-styles").appendChild(b)});
+$("#sk-new").onclick=()=>$("#sk-form").classList.toggle("hidden");
+$("#sk-cancel").onclick=()=>$("#sk-form").classList.add("hidden");
+$("#sk-make").onclick=()=>{const m=me(),k={name:$("#sk-name").value.trim()||m+"’s sky",topic:skTopic,host:m,t0:Date.now(),sty:skStyle,members:[m],messages:[{n:m,t:"Welcome to my sky!"}],clouds:[]};k.clouds.push({name:m+"’s cloud",owner:1,host:m,t0:Date.now(),sty:skStyle,sky:k,spk:[m],lis:[],messages:[{n:m,t:"Welcome to my cloud!"}]});skies.unshift(k);renderSk();renderHome();$("#sk-name").value="";$("#sk-form").classList.add("hidden");openSky(k);toast("Your sky is live, with your own cloud inside it.")};
+CHATL.push("What is everyone up to?","This sky feels so calm tonight","Anyone joining a cloud?","Ha, that is so true","Good vibes only ✨","Just got here, hi all","Drop your favourite song 🎶","Same time tomorrow?");
+let sv=null,svT=null;
+const msgH=m=>m.s?`<div class="sky-sys">${esc(m.t)}</div>`:`<div class="sky-msg ${m.n===mn?"mine":""}"><b>${esc(m.n===mn?"You":m.n)}${sv&&m.n===sv.host?' <span class="hostb">HOST</span>':""}</b><p>${esc(m.t)}</p></div>`;
+function ccCard(c){const p=[...new Set([...c.spk,...c.lis])];return `<span class="tp">${c.owner?"👑 Host’s cloud":"☁️ Cloud"}</span><b style="font:700 19px var(--serif)">${esc(c.name)}</b><small>Hosted by ${esc(c.host)}</small><small class="cloud-time">🕒 Started ${clk(c)} · call <span data-dur="${c.t0}">${fmtD(c.t0)}</span></small><div class="cloud-avatars">${p.slice(0,6).map(n=>`<i style="background:${COL[n.charCodeAt(0)%5]}">${esc(n[0])}</i>`).join("")}</div><div class="cloud-meta"><span class="cloud-live">● LIVE</span><span class="cloud-count">${p.length} in cloud</span></div><span class="cloud-open">Join cloud →</span>`}
+function renderSkyChat(){if(!sv)return;const L=$("#sv-chat-log"),a=sv.members;L.innerHTML=sv.messages.slice(-60).map(msgH).join("");L.scrollTop=L.scrollHeight;$("#sv-count").textContent=a.length+" stars";$("#sv-who").textContent="Chatting: "+a.slice(0,5).map(n=>n===mn?"You":n).join(", ")+(a.length>5?" +"+(a.length-5)+" more":"")}
+function renderStars(){const L=$("#st-list");if(!L||!sv)return;$("#st-count").textContent=sv.members.length+" in this sky";$("#sv-stars-n").textContent=sv.members.length;
+ L.innerHTML=[...sv.members].sort((a,b)=>(b===sv.host)-(a===sv.host)).map(n=>`<div class="star"><div class="hu" style="background:${COL[n.charCodeAt(0)%5]}">🧑</div><div class="sn"><b>${esc(n===mn?"You":n)}</b>${n===sv.host?'<span class="hostb">👑 HOST</span>':"<small>⭐ Star</small>"}</div></div>`).join("")}
+function renderSky(){if(!sv)return;const st=sk0(sv);$("#sv-n").textContent=sv.name;$("#sv-o").textContent="👑 Host: "+(sv.host===mn?"You":sv.host)+" · "+st.e+" "+st.n+" sky";$("#sv-m").textContent=sv.topic+" · "+sv.members.length+" stars · host’s cloud";renderSkyChat();renderStars();$("#cl-new").classList.toggle("hidden",!(sv.host===mn&&!sv.clouds.some(c=>c.owner)));
+ const g=$("#cl-grid");g.innerHTML="";const oc=sv.clouds.filter(c=>c.owner);if(!oc.length)g.innerHTML='<p class="empty">The host’s cloud is not live right now.</p>';oc.forEach(c=>{const b=document.createElement("button");b.className="skc";b.style.background=st.g;if(c.owner)b.classList.add("own");b.innerHTML=ccCard(c);b.onclick=()=>joinSk(c);g.appendChild(b)})}
+function openSky(k){if(cs){if(role()==="host"){toast("End your own cloud first");return}leaveSk()}if(sv&&sv!==k)leaveSky();mn=me();sv=k;$("#sky").classList.add("is-open");$("main").classList.add("sky-fullscreen");if(!k.members.includes(mn))k.members.push(mn);
+ $("#sk-list").classList.add("hidden");$("#sk-room").classList.add("hidden");$("#sk-sky").classList.remove("hidden");renderSky();clearInterval(svT);
+ svT=setInterval(()=>{if(!sv)return;if(Math.random()<.2){const o=SKN.filter(n=>!sv.members.includes(n)&&n!==mn);if(o.length){const q=rnd(o);sv.members.push(q);sv.messages.push({s:1,t:q+" joined as a star ⭐"});renderStars()}}const ms=sv.members.filter(n=>n!==mn);if(ms.length)sv.messages.push({n:rnd(ms),t:rnd(CHATL)});renderSkyChat()},3800)}
+function leaveSky(){clearInterval(svT);sv=null;$("#sky").classList.remove("is-open");$("main").classList.remove("sky-fullscreen");$("#sk-sky").classList.add("hidden");$("#sk-list").classList.remove("hidden");renderSk();renderHome()}
+$("#sv-leave").onclick=leaveSky;
+document.addEventListener("click",e=>{if(!$("#sk-sky").classList.contains("stars-open")||e.target.closest("#sv-stars,#sv-stars-btn"))return;$("#sk-sky").classList.remove("stars-open");$("#sv-stars-btn").setAttribute("aria-expanded",false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sk-sky").classList.contains("stars-open")){$("#sk-sky").classList.remove("stars-open");$("#sv-stars-btn").setAttribute("aria-expanded",false)}});
+$("#sv-stars-btn").onclick=()=>{const o=$("#sk-sky").classList.toggle("stars-open");$("#sv-stars-btn").setAttribute("aria-expanded",o);$("#sv-stars-btn").setAttribute("aria-label",o?"Hide stars":"Show stars")};
+function sendSv(){const i=$("#sv-chat-input"),v=i.value.trim();if(!v||!sv)return;sv.messages.push({n:mn,t:v});i.value="";gain(5);renderSkyChat()}
+$("#sv-chat-send").onclick=sendSv;$("#sv-chat-input").addEventListener("keydown",e=>{if(e.key==="Enter")sendSv()});
+$("#cl-new").onclick=()=>$("#cl-form").classList.toggle("hidden");$("#cl-cancel").onclick=()=>$("#cl-form").classList.add("hidden");
+$("#cl-make").onclick=()=>{const m=me(),c={name:$("#cl-name").value.trim()||m+"’s cloud",owner:1,host:m,t0:Date.now(),sty:sv.sty,sky:sv,spk:[m],lis:[],messages:[{n:m,t:"Welcome to my cloud!"}]};sv.clouds.unshift(c);sv.messages.push({s:1,t:m+" started a cloud: "+c.name});$("#cl-name").value="";$("#cl-form").classList.add("hidden");joinSk(c);toast("Your cloud is live in "+sv.name)};
+renderSk();fd();renderHome();
+let lnT,lnK=null;
+function liveNote(k){lnK=k;$("#ln-t").innerHTML="<b>"+esc(k.host)+"’s sky</b> “"+esc(k.name)+"” is live now";$("#live-note").classList.add("show");clearTimeout(lnT);lnT=setTimeout(()=>$("#live-note").classList.remove("show"),8000)}
+$("#ln-x").onclick=()=>$("#live-note").classList.remove("show");
+$("#ln-join").onclick=()=>{$("#live-note").classList.remove("show");if(!lnK||!skies.includes(lnK))return;if(cs){if(role()==="host"){toast("End your own cloud first");return}if(sv===lnK)return}document.querySelector('nav button[data-t="sky"]').click();openSky(lnK)};
+setTimeout(()=>liveNote(skies[0]),1500);
+setInterval(()=>{const o=skies.filter(k=>k!==cs&&k.host!==mn);if(o.length)liveNote(rnd(o))},30000);
+
+/* outer circle revolves around the inner circle (20 fixed slots, spread apart) */
+function slotFor(m){const u=Object.values(m);if(!u.length)return 0;let b=0,bd=-1;for(let i=0;i<MAXO;i++){if(u.includes(i))continue;const d=Math.min(...u.map(x=>{const y=Math.abs(i-x);return Math.min(y,MAXO-y)}));if(d>bd){bd=d;b=i}}return b}
+let th0=0,lt=performance.now();const SPD=matchMedia("(prefers-reduced-motion:reduce)").matches?0:.000035;
+function place(){document.querySelectorAll("#sqo>.pa").forEach(e=>{const a=th0+(+e.dataset.s)*2*Math.PI/MAXO;e.style.left=50+43*Math.cos(a)+"%";e.style.top=50+43*Math.sin(a)+"%"})}
+function placeInner(){const nodes=[...document.querySelectorAll("#spk>.pa")],count=nodes.length;if(!count)return;const radius=36;nodes.forEach((e,i)=>{const a=-Math.PI/2+i*2*Math.PI/count;e.style.left=50+radius*Math.cos(a)+"%";e.style.top=50+radius*Math.sin(a)+"%"})}
+function orbit(now){th0+=(now-lt)*SPD;lt=now;if(cs)place();requestAnimationFrame(orbit)}
+requestAnimationFrame(orbit);
