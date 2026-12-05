@@ -112,7 +112,32 @@ body:has(main.sky-fullscreen) .rail{display:none}
 .home-clouds,.home-posts{margin:0 0 34px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
 .section-head .lead{margin:4px 0 0}
-.home-clouds .skc{min-height:125px}
+.home-cloud-status{display:flex;justify-content:center;margin:0 0 10px}
+.home-cloud-status button{padding:5px 12px;border-radius:999px;font-size:12px}
+.home-cloud-carousel{display:grid;grid-template-columns:48px minmax(0,760px) 48px;align-items:center;justify-content:center;gap:14px}
+.home-cloud-display{width:100%;min-width:0}
+.home-cloud-carousel>#home-cloud-prev{grid-column:1}
+.home-cloud-display{grid-column:2}
+.home-cloud-carousel>#home-cloud-next{grid-column:3}
+.home-cloud-display .skc{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto auto;align-items:center;column-gap:18px;row-gap:2px;width:100%;min-height:132px;padding:14px 22px}
+.home-cloud-display .skc .tp{grid-column:1;grid-row:1}
+.home-cloud-display .skc>b{grid-column:1;grid-row:2}
+.home-cloud-display .skc>small:not(.cloud-time){grid-column:1;grid-row:3}
+.home-cloud-display .skc .cloud-time{display:none}
+.home-cloud-display .skc .cloud-avatars{grid-column:2;grid-row:1/3}
+.home-cloud-display .skc .cloud-meta{grid-column:2;grid-row:3;gap:10px;padding-top:0}
+.home-cloud-display .skc .cloud-open{grid-column:3;grid-row:1/4;align-self:center;white-space:nowrap}
+.home-cloud-step{width:48px;height:48px;padding:0;border-radius:50%;font-size:30px;line-height:1;color:var(--text);border:1px solid var(--edge);background:var(--glass);cursor:pointer;transition:background .15s,transform .15s}
+.home-cloud-step:hover:not(:disabled){background:rgba(149,184,246,.25);transform:scale(1.06)}
+.home-cloud-step:disabled{opacity:.45;cursor:default}
+@media(max-width:600px){
+ .home-cloud-carousel{grid-template-columns:40px minmax(0,1fr) 40px;gap:8px}
+ .home-cloud-step{width:40px;height:40px}
+ .home-cloud-display .skc{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto auto;column-gap:8px;row-gap:2px;min-height:0;padding:12px}
+ .home-cloud-display .skc .cloud-avatars{display:none}
+ .home-cloud-display .skc .cloud-meta{grid-column:1/-1;grid-row:4;justify-content:space-between}
+ .home-cloud-display .skc .cloud-open{grid-column:1/-1;grid-row:5;justify-self:stretch;text-align:center;margin-top:4px;padding:6px 12px}
+}
 .top-post{display:flex;gap:14px;padding:15px 2px;border-bottom:1px solid var(--edge);align-items:flex-start}
 .top-post:last-child{border:0}
 .top-post .rank{font:700 20px var(--serif);color:var(--peach);width:28px;flex:none}
@@ -180,6 +205,10 @@ input,textarea{flex:1;width:100%;font:inherit;color:var(--text);background:rgba(
 .post{display:flex;gap:12px;padding:16px 0;border-bottom:1px solid var(--edge)}
 .post:last-child{border:0}
 .post b{font-family:var(--serif)}
+.post-image{display:block;width:min(100%,560px);max-height:420px;object-fit:contain;object-position:left center;margin-top:8px;border-radius:14px}
+.top-post .post-image{max-height:220px}
+.post-image-preview{display:flex;align-items:flex-start;gap:10px;margin-top:10px}
+.post-image-preview img{display:block;max-width:min(100%,360px);max-height:220px;object-fit:contain;border-radius:12px}
 .like{background:none;border:0;color:var(--rose);padding:6px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .award{text-align:center;padding:22px 14px;border-radius:22px;border:1px solid var(--edge);background:var(--glass);filter:grayscale(1);opacity:.5;transition:.4s}
@@ -453,7 +482,7 @@ html body #sk-sky #sky-clouds #cl-grid .skc .cloud-open{grid-column:1/-1;grid-ro
 <main>
 <section id="home" class="on">
   <div class="home-head"><p class="eyebrow">WELCOME TO</p><h1>Galaxy</h1><p class="lead">Find your people. Join a cloud. Share a moment.</p></div>
-  <div class="home-clouds"><div class="section-head"><div><h2>Clouds</h2><p class="lead">Open a cloud and talk with everyone inside.</p></div></div><div class="grid" id="home-cloud-grid"></div></div>
+  <div class="home-clouds"><div class="section-head"><div><h2>Clouds</h2><p class="lead">Open a cloud and talk with everyone inside.</p></div></div><div class="home-cloud-status"><button class="ghost" id="home-cloud-counts" type="button" aria-label="Show live and upcoming cloud counts">Cloud counts</button></div><div class="home-cloud-carousel" aria-label="Featured clouds"><button class="home-cloud-step" id="home-cloud-prev" type="button" aria-label="Previous cloud" title="Previous cloud">‹</button><div class="home-cloud-display" id="home-cloud-grid" aria-live="polite"></div><button class="home-cloud-step" id="home-cloud-next" type="button" aria-label="Next cloud" title="Next cloud">›</button></div></div>
   <div class="home-posts"><div class="section-head"><div><h2>Community highlights</h2><p class="lead">The 10 posts getting the most love and conversation.</p></div><button class="ghost" id="home-open-feed">Open feed →</button></div><div class="glass" id="top-posts"></div></div>
 </section>
 
@@ -513,7 +542,7 @@ html body #sk-sky #sky-clouds #cl-grid .skc .cloud-open{grid-column:1/-1;grid-ro
 </section>
 
 <section id="clouds">
-  <div class="section-head"><div><p class="eyebrow">LIVE VOICE ROOMS</p><h1>☁️ Clouds</h1><p class="lead">Find active clouds across Galaxy and jump into a conversation. Leaving a cloud brings you back here, not into a Sky community.</p></div></div>
+  <div class="section-head"><div><p class="eyebrow">LIVE VOICE ROOMS</p><h1>☁️ Clouds</h1><p class="lead">Explore live clouds hosted within their Sky communities. Leaving a cloud brings you back to this list.</p></div></div>
   <div class="grid" id="all-cloud-grid"></div>
 </section>
 
@@ -543,7 +572,7 @@ html body #sk-sky #sky-clouds #cl-grid .skc .cloud-open{grid-column:1/-1;grid-ro
   </div>
   <div id="sk-room" class="hidden">
     <div class="glass" style="margin-bottom:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3 id="rm-n"></h3><div id="rm-o" style="color:var(--peach);font-size:14px"></div><small id="rm-m" style="color:var(--mute)"></small></div><button class="ghost danger" id="rm-leave">Leave</button></div>
-    <p class="hint" style="text-align:center;margin:0 0 12px">You’ve landed in a random chatting spot. Tap the 💬 icon to open the chat and message everyone here.</p><div class="sqo" id="sqo"><span class="lb lo">Listening · no mic</span><div class="sqi"><span class="lb">On the mic</span><div class="sun-core" aria-label="Sun">☀️</div><div class="spk" id="spk"></div></div><button type="button" class="circle-chat-btn" id="circle-chat-toggle" aria-label="Open group chat" aria-expanded="false" title="Open group chat">💬</button></div>
+    <p class="hint" style="text-align:center;margin:0 0 12px">You’ve joined this cloud. Tap the 💬 icon to open the chat and message everyone here.</p><div class="sqo" id="sqo"><span class="lb lo">Listening · no mic</span><div class="sqi"><span class="lb">On the mic</span><div class="sun-core" aria-label="Sun">☀️</div><div class="spk" id="spk"></div></div><button type="button" class="circle-chat-btn" id="circle-chat-toggle" aria-label="Open group chat" aria-expanded="false" title="Open group chat">💬</button></div>
     <div class="bar" id="rm-ctl" style="justify-content:center;margin-top:18px"></div>
     <div class="glass" id="sky-chat" style="margin-top:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h3 style="font-size:17px;margin:0">💬 Cloud group chat</h3><small id="sky-chat-count" class="hint">This cloud</small></div><p class="hint" id="sky-chat-who" style="margin-top:4px"></p><div id="sky-chat-log" class="sky-chat-log" aria-live="polite"></div><div class="bar" style="gap:8px"><input id="sky-chat-input" maxlength="300" placeholder="Message people in this random chat…" aria-label="Group chat message" style="flex:1;min-width:0"><button class="cta" id="sky-chat-send">Send</button></div></div>
     <div class="glass hidden" id="rm-req" style="margin-top:14px"><h3 style="font-size:17px;margin-bottom:6px">Mic requests</h3><div id="rq"></div></div>
@@ -558,7 +587,7 @@ html body #sk-sky #sky-clouds #cl-grid .skc .cloud-open{grid-column:1/-1;grid-ro
   <div class="stories" id="stories"></div>
   <div class="glass hidden" id="gl-comp" style="margin-bottom:16px"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="av" id="gl-prev" style="width:84px;height:84px;border-radius:20px"></div><input id="gl-cap" maxlength="60" placeholder="Add a line about your day (optional)" aria-label="Caption" style="flex:1;min-width:200px"></div><div class="bar"><button class="cta" id="gl-share">Share glimpse</button><button class="ghost" id="gl-cancel">Cancel</button></div></div>
   <input type="file" id="gl-file" accept="image/*" hidden>
-  <div class="glass"><textarea id="np" rows="3" maxlength="280" placeholder="What’s on your mind?" aria-label="New post"></textarea><div class="bar"><button class="cta" id="post">Share post</button></div></div>
+  <div class="glass"><textarea id="np" rows="3" maxlength="280" placeholder="What’s on your mind?" aria-label="New post"></textarea><div class="post-image-preview hidden" id="post-image-preview"><img id="post-image-preview-img" alt="Selected post photo preview"><button class="ghost" id="post-image-remove" type="button">Remove photo</button></div><input type="file" id="post-file" accept="image/*" hidden><div class="bar"><button class="ghost" id="post-photo" type="button">📷 Add photo</button><button class="cta" id="post">Share post</button></div></div>
   <div class="glass" style="margin-top:16px" id="posts"></div>
 </section>
 
@@ -623,6 +652,9 @@ $("#k-video").onclick=()=>{toast("Asked for video. Waiting for a yes…");setTim
 let photo="";
 function paint(el,name,m){if(m&&photo){el.textContent="";el.style.background='url("'+photo+'") center/cover'}else av(el,name)}
 function readImg(f,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.85))};i.src=r.result};r.readAsDataURL(f)}
+$("#post-photo").onclick=()=>$("#post-file").click();
+$("#post-file").onchange=e=>{const f=e.target.files[0];if(!f)return;readImg(f,u=>{postImage=u;$("#post-image-preview-img").src=u;$("#post-image-preview").classList.remove("hidden")});e.target.value=""};
+$("#post-image-remove").onclick=()=>{postImage="";$("#post-image-preview-img").removeAttribute("src");$("#post-image-preview").classList.add("hidden")};
 const ST={chats:0,voice:0,glimpses:0,posts:0};
 const me=()=>$("#p-name").value.trim()||"Guest";
 function stat(k){ST[k]++;renderProf()}
@@ -643,19 +675,36 @@ const posts=[
  ["Sana","A stranger shared a story that genuinely made my day. That's the magic.",0,147,33],
  ["Veer","Who knew a five-minute chat could turn into an hour of laughter?",0,139,31]
 ],liked=new Set();
-function fd(){$("#posts").innerHTML=posts.map((p,i)=>`<div class="post"><div class="av" data-n="${esc(p[0])}"${p[2]?' data-m="1"':''}></div><div><b>${esc(p[0])}</b><p>${esc(p[1])}</p><button class="pb" data-l="${i}">${liked.has(i)?"♥ Liked":"♡ Like"}</button><button class="pb m2" data-c="${i}">💬 Say hi</button>${p[2]?"":`<button class="pb m3" data-f="${i}">➕ Add friend</button>`}</div></div>`).join("");
+let postImage="";
+function fd(){$("#posts").innerHTML=posts.map((p,i)=>`<div class="post"><div class="av" data-n="${esc(p[0])}"${p[2]?' data-m="1"':''}></div><div><b>${esc(p[0])}</b><p>${esc(p[1])}</p>${p[5]?`<img class="post-image" src="${esc(p[5])}" alt="Photo shared by ${esc(p[0])}">`:""}<button class="pb" data-l="${i}">${liked.has(i)?"♥ Liked":"♡ Like"}</button><button class="pb m2" data-c="${i}">💬 Say hi</button>${p[2]?"":`<button class="pb m3" data-f="${i}">➕ Add friend</button>`}</div></div>`).join("");
  document.querySelectorAll(".post .av").forEach(e=>paint(e,e.dataset.n,e.dataset.m));
  document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{liked.add(+b.dataset.l);posts[+b.dataset.l][3]++;fd();renderHome()});
  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{document.querySelector("nav button[data-t=spark]").click();toast("Start a LARP chat to meet someone new")})
  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>addFriend(posts[+b.dataset.f][0]));
  renderHome()}
-function renderHome(){
- const cg=$("#home-cloud-grid");if(cg){cg.innerHTML="";const all=skies.flatMap(k=>k.clouds.map(c=>({sky:k,cloud:c}))).slice(0,8);all.forEach(({sky,cloud})=>{const b=document.createElement("button");b.className="skc";b.style.background=sk0(sky).g;b.innerHTML=ccCard(cloud);b.onclick=()=>openCloud(sky,cloud);cg.appendChild(b)})}
- const tp=$("#top-posts");if(tp){const ranked=posts.map((p,i)=>({p,i,score:(p[3]||0)+(p[4]||0)})).sort((a,b)=>b.score-a.score).slice(0,10);tp.innerHTML=ranked.map(({p,i},rank)=>`<article class="top-post"><span class="rank">${String(rank+1).padStart(2,"0")}</span><div class="av" data-home-av="${esc(p[0])}"></div><div class="top-body"><b>${esc(p[0])}</b><p>${esc(p[1])}</p><div class="top-meta"><span>♥ ${p[3]||0} likes</span><span>💬 ${p[4]||0} comments</span><span>Total ${((p[3]||0)+(p[4]||0)).toLocaleString()} interactions</span></div></div></article>`).join("");tp.querySelectorAll("[data-home-av]").forEach(e=>av(e,e.dataset.homeAv))}
+let homeCloudIndex=0;
+function renderHomeCloud(){
+ const cg=$("#home-cloud-grid");if(!cg)return;
+ const all=skies.flatMap(sky=>sky.clouds.map(cloud=>({sky,cloud})));
+ const prev=$("#home-cloud-prev"),next=$("#home-cloud-next");
+ cg.innerHTML="";
+ if(!all.length){cg.innerHTML='<div class="glass empty">No live clouds right now.</div>';if(prev)prev.classList.add("hidden");if(next)next.classList.add("hidden");return}
+ homeCloudIndex=Math.min(homeCloudIndex,all.length-1);
+ const {sky,cloud}=all[homeCloudIndex],b=document.createElement("button");
+ b.className="skc";b.style.background=sk0(sky).g;b.innerHTML=ccCard(cloud,sky.name);b.onclick=()=>openCloud(sky,cloud);cg.appendChild(b);
+ if(prev)prev.classList.toggle("hidden",homeCloudIndex===0);
+ if(next)next.classList.toggle("hidden",homeCloudIndex===all.length-1);
 }
+function renderHome(){
+ renderHomeCloud();
+ const tp=$("#top-posts");if(tp){const ranked=posts.map((p,i)=>({p,i,score:(p[3]||0)+(p[4]||0)})).sort((a,b)=>b.score-a.score).slice(0,10);tp.innerHTML=ranked.map(({p,i},rank)=>`<article class="top-post"><span class="rank">${String(rank+1).padStart(2,"0")}</span><div class="av" data-home-av="${esc(p[0])}"></div><div class="top-body"><b>${esc(p[0])}</b><p>${esc(p[1])}</p>${p[5]?`<img class="post-image" src="${esc(p[5])}" alt="Photo shared by ${esc(p[0])}">`:""}<div class="top-meta"><span>♥ ${p[3]||0} likes</span><span>💬 ${p[4]||0} comments</span><span>Total ${((p[3]||0)+(p[4]||0)).toLocaleString()} interactions</span></div></div></article>`).join("");tp.querySelectorAll("[data-home-av]").forEach(e=>av(e,e.dataset.homeAv))}
+}
+$("#home-cloud-prev").onclick=()=>{if(homeCloudIndex>0){homeCloudIndex--;renderHomeCloud()}};
+$("#home-cloud-next").onclick=()=>{const count=skies.reduce((total,sky)=>total+sky.clouds.length,0);if(homeCloudIndex<count-1){homeCloudIndex++;renderHomeCloud()}};
+$("#home-cloud-counts").onclick=()=>{const clouds=skies.flatMap(sky=>sky.clouds);const upcoming=clouds.filter(cloud=>cloud.t0>Date.now()).length;toast("Live clouds: "+(clouds.length-upcoming)+" · Upcoming clouds: "+upcoming)};
 
 $("#home-open-feed").onclick=()=>document.querySelector('nav button[data-t="feed"]').click();
-$("#post").onclick=()=>{const t=$("#np").value.trim();if(!t)return;posts.unshift([me(),t,1]);liked.clear();$("#np").value="";stat("posts");gain(10);fd()};
+$("#post").onclick=()=>{const t=$("#np").value.trim();if(!t&&!postImage){toast("Write something or add a photo");return}posts.unshift([me(),t,1,0,0,postImage]);liked.clear();$("#np").value="";postImage="";$("#post-image-preview-img").removeAttribute("src");$("#post-image-preview").classList.add("hidden");stat("posts");gain(10);fd()};
 renderProf();
 
 /* profile photo */
@@ -736,7 +785,7 @@ const skies=[
 ];
 const SKYS={night:{n:"Night",e:"🌙",g:"linear-gradient(160deg,rgba(40,55,130,.38),rgba(149,184,246,.12))",r:"rgba(110,125,255,.18)",c:"radial-gradient(circle at 35% 30%,#ffffff,#dfe6ff 50%,#9aa8e8)"},dawn:{n:"Dawn",e:"🌅",g:"linear-gradient(160deg,rgba(158,235,224,.3),rgba(149,184,246,.2))",r:"rgba(158,235,224,.18)",c:"radial-gradient(circle at 35% 30%,#ddf8f4,#9eebe0 55%,#7dcaf1)"},sunset:{n:"Sunset",e:"🌇",g:"linear-gradient(160deg,rgba(125,202,241,.3),rgba(119,226,212,.18))",r:"rgba(125,202,241,.18)",c:"radial-gradient(circle at 35% 30%,#fff7c5,#79e2d4 55%,#58a5cb)"},aurora:{n:"Aurora",e:"✨",g:"linear-gradient(160deg,rgba(126,232,199,.28),rgba(149,184,246,.2))",r:"rgba(126,232,199,.18)",c:"radial-gradient(circle at 35% 30%,#eafff8,#7ee8c7 55%,#76a4f4)"},storm:{n:"Storm",e:"⛈️",g:"linear-gradient(160deg,rgba(90,105,140,.4),rgba(40,45,70,.3))",r:"rgba(140,160,200,.16)",c:"radial-gradient(circle at 35% 30%,#e8eefc,#8fa0c8 55%,#4b5778)"},day:{n:"Sunny day",e:"☀️",g:"linear-gradient(160deg,rgba(140,199,255,.32),rgba(135,229,217,.16))",r:"rgba(135,229,217,.16)",c:"radial-gradient(circle at 35% 30%,#fff7c5,#87e5d9 48%,#6bd3c5)"}};
 const sk0=k=>SKYS[k.sty]||SKYS.night;
-skies.forEach(k=>{const c1={name:k.host+"’s cloud",owner:1,host:k.host,spk:k.spk,lis:k.lis,messages:k.messages},used=new Set([...k.spk,...k.lis]),free=SKN.filter(n=>!used.has(n)),h=free[0]||k.lis[0],c2={name:"Chill cloud",host:h,spk:[h],lis:free.slice(1,3),messages:[{n:h,t:"Come hang out, no pressure."}]};k.clouds=[c1,c2];k.members=[...new Set([...used,...free.slice(0,3)])];k.messages=[{n:k.host,t:"Welcome to my sky! Chat here or join the cloud above."}];delete k.spk;delete k.lis});
+skies.forEach(k=>{const c1={name:k.host+"’s cloud",owner:1,host:k.host,spk:k.spk,lis:k.lis,messages:k.messages},used=new Set([...k.spk,...k.lis]),free=SKN.filter(n=>!used.has(n));k.clouds=[c1];k.members=[...new Set([...used,...free.slice(0,3)])];k.messages=[{n:k.host,t:"Welcome to my sky! Chat here or join the cloud above."}];delete k.spk;delete k.lis});
 skies.forEach((k,i)=>{k.clouds.forEach(c=>{c.t0=k.t0=Date.now()-[42,18,67,9][i%4]*6e4;c.sky=k;c.sty=["night","dawn","sunset","aurora"][i%4]});k.t0=Date.now()-[42,18,67,9][i%4]*6e4;k.sty=["night","dawn","sunset","aurora"][i%4]});
 const clk=k=>new Date(k.t0).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const fmtD=t=>{const x=Math.max(0,Math.floor((Date.now()-t)/1e3)),h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60,z=v=>String(v).padStart(2,"0");return h?h+":"+z(m)+":"+z(q):m+":"+z(q)};
@@ -765,13 +814,13 @@ function flyIn(en){const n=en.name,tg=avOf("#spk .pa",n);if(!tg)return;if(RM)ret
 const MAXI=10,MAXO=20;let cs=null,mn="",reqs=[],skt=[],muted=false,skTopic="Music";
 const role=()=>!cs?null:cs.host===mn?"host":cs.spk.includes(mn)?"speaker":"listener";
 function renderSk(){const g=$("#sk-grid");if(!g)return;g.innerHTML="";const total=$("#sk-total");if(total)total.textContent=skies.length+" communities to explore · Open any Sky to join its separate community chat.";skies.forEach(k=>{const b=document.createElement("button");b.className="skc sky-community-card";b.style.background=sk0(k).g;b.innerHTML=skCard(k,5,"Open community →");b.onclick=()=>openSky(k);g.appendChild(b)})}
-function renderClouds(){const g=$("#all-cloud-grid");if(!g)return;g.innerHTML="";const all=skies.flatMap(k=>(k.clouds||[]).map(c=>({sky:k,cloud:c})));if(!all.length){g.innerHTML='<div class="glass empty">No live clouds right now. Visit a Sky to see when its host starts one.</div>';return}all.forEach(({sky,cloud})=>{const b=document.createElement("button");b.className="skc";b.style.background=sk0(sky).g;b.innerHTML=ccCard(cloud)+`<small class="cloud-open">${esc(sky.name)} · Join cloud →</small>`;b.onclick=()=>openCloud(sky,cloud);g.appendChild(b)})}
+function renderClouds(){const g=$("#all-cloud-grid");if(!g)return;g.innerHTML="";const all=skies.flatMap(k=>(k.clouds||[]).map(c=>({sky:k,cloud:c})));if(!all.length){g.innerHTML='<div class="glass empty">No live clouds right now. Visit a Sky to see when its host starts one.</div>';return}all.forEach(({sky,cloud})=>{const b=document.createElement("button");b.className="skc";b.style.background=sk0(sky).g;b.innerHTML=ccCard(cloud,sky.name);b.onclick=()=>openCloud(sky,cloud);g.appendChild(b)})}
 function pa(n,cls){const b=document.createElement("button"),a=document.createElement("div"),l=document.createElement("span");b.className="pa "+cls;b.title=n;a.className="av";n===mn?paint(a,mn,1):av(a,n);l.textContent=n===mn?"You":n;
  const ic=(c,t)=>{const i=document.createElement("i");i.className=c;i.textContent=t;a.appendChild(i)};
  if(cls==="in"&&landing.has(n))b.classList.add("pending");if(n===cs.host)ic("hd","👑");if(reqs.includes(n))ic("hd","✋");if(cls==="in"&&n===mn&&muted)ic("mk","🔇");
  b.append(a,l);b.onclick=()=>{if(role()!=="host"||n===mn||n===cs.host)return;cs.spk.includes(n)?demote(n):promote(n)};return b}
 function promote(n){if(cs.spk.length>=MAXI&&!cs.spk.includes(n)){toast("The inner circle is full (10 max)");return}cs.sl=cs.sl||{};if(cs.sl[n]===undefined)cs.sl[n]=slotFor(cs.sl);const fromSlot=cs.sl[n];cs._rocketEntry={name:n,slot:fromSlot};(cs.messages=cs.messages||[]).push({s:1,t:n+" is now on the mic 🚀"});cs.lis=cs.lis.filter(x=>x!==n);reqs=reqs.filter(x=>x!==n);if(!cs.spk.includes(n))cs.spk.push(n);renderRoom()}
-function demote(n){if(cs.lis.length>=MAXO){toast("The outer circle is full (20 max)");return}cs.spk=cs.spk.filter(x=>x!==n);if(!cs.lis.includes(n))cs.lis.push(n);renderRoom()}
+function demote(n){if(cs.lis.length>=MAXO){toast("The outer circle is full (20 max)");return}cs.spk=cs.spk.filter(x=>x!==n);if(!cs.lis.includes(n))cs.lis.push(n);if(n===mn)muted=true;renderRoom()}
 function renderRoom(){document.querySelectorAll("#sqo>.pa").forEach(e=>e.remove());const sp=$("#spk");sp.innerHTML="";sp.className="spk "+(cs.spk.length>7?"h":cs.spk.length>4?"m":"");cs.spk.forEach(n=>sp.appendChild(pa(n,"in")));
  cs.sl=cs.sl||{};Object.keys(cs.sl).forEach(n=>{if(!cs.lis.includes(n))delete cs.sl[n]});const L=cs.lis;L.forEach(n=>{if(cs.sl[n]===undefined)cs.sl[n]=slotFor(cs.sl);const e=pa(n,"out");e.dataset.s=cs.sl[n];$("#sqo").appendChild(e)});
  placeInner();place();
@@ -780,17 +829,16 @@ function renderRoom(){document.querySelectorAll("#sqo>.pa").forEach(e=>e.remove(
  $("#rm-leave").textContent="Leave";
  const r=role(),c=$("#rm-ctl");c.innerHTML="";
  const mk=(t,cls,f)=>{const b=document.createElement("button");b.className=cls;b.textContent=t;b.onclick=f;c.appendChild(b);return b};
- // Keep the cloud controls simple: request mic (listeners) and mute/unmute only.
- if(r==="listener"){const asked=reqs.includes(mn);mk(asked?"✋ Cancel request":"🚀 Request mic",asked?"ghost":"cta",asked?()=>{reqs=reqs.filter(x=>x!==mn);renderRoom()}:askMic)}
- const muteBtn=mk(muted?"🔇 Unmute":"🎙️ Mute","ghost",()=>{muted=!muted;renderRoom()});
- muteBtn.setAttribute("aria-pressed",String(muted));muteBtn.setAttribute("aria-label",muted?"Unmute microphone":"Mute microphone");
- $("#rm-hint").textContent=r==="host"?"You are the host. Tap a person to give or take the mic, or allow requests below.":r==="speaker"?"You have the mic. Mute yourself when you are not talking.":"You are listening. Send a rocket to the host to ask for the mic.";
+ // Keep the cloud controls simple: raise hand (listeners) and mute/unmute only.
+ if(r==="listener"){const asked=reqs.includes(mn);mk(asked?"✋ Lower hand":"✋ Raise hand",asked?"ghost":"cta",asked?()=>{reqs=reqs.filter(x=>x!==mn);renderRoom()}:askMic);const micStatus=mk("🔇 Mic muted","ghost",()=>{});micStatus.disabled=true}
+ else{const muteBtn=mk(muted?"🔇 Unmute":"🎙️ Mute","ghost",()=>{muted=!muted;renderRoom()});muteBtn.setAttribute("aria-pressed",String(muted));muteBtn.setAttribute("aria-label",muted?"Unmute microphone":"Mute microphone")}
+ $("#rm-hint").textContent=r==="host"?"You are the host. Tap a person to give or take the mic, or allow requests below.":r==="speaker"?"You have the mic. Mute yourself when you are not talking.":"You are listening. Raise your hand to request the mic.";
  const P=$("#rm-req"),R=$("#rq");P.classList.toggle("hidden",r!=="host");R.innerHTML="";
  if(r==="host"){if(!reqs.length)R.innerHTML='<small style="color:var(--mute)">No requests yet.</small>';
   reqs.forEach(n=>{const d=document.createElement("div"),s2=document.createElement("span"),w=document.createElement("div"),a=document.createElement("button"),x=document.createElement("button");d.className="tg";s2.textContent="✋ "+n;w.className="bar";w.style.margin="0";a.className="cta";a.textContent="Allow";a.style.padding="8px 16px";a.onclick=()=>promote(n);x.className="ghost";x.textContent="Deny";x.onclick=()=>{reqs=reqs.filter(q=>q!==n);renderRoom()};w.append(a,x);d.append(s2,w);R.appendChild(d)})}}
-function askMic(){reqs.push(mn);renderRoom();sendReq(mn);note(mn+" sent a rocket 🚀 asking for the mic");toast("Rocket sent 🚀 Waiting for "+cs.host+"…");
- skt.push(setTimeout(()=>{if(!cs||!reqs.includes(mn))return;if(cs.spk.length>=MAXI){reqs=reqs.filter(x=>x!==mn);toast("The inner circle is full, so you could not be added");renderRoom()}else if(Math.random()<.85){toast(cs.host+" accepted your rocket 🚀");promote(mn)}else{reqs=reqs.filter(x=>x!==mn);toast(cs.host+" is not giving out the mic right now");renderRoom()}},2800+Math.random()*1800))}
-function joinSk(k){const chatPanel=$("#sky-chat"),chatButton=$("#circle-chat-toggle");if(chatPanel)chatPanel.classList.add("hidden");if(chatButton){chatButton.setAttribute("aria-expanded","false");chatButton.setAttribute("aria-label","Open group chat");chatButton.title="Open group chat";chatButton.innerHTML='💬'}mn=me();if(k.host!==mn&&!k.spk.includes(mn)&&!k.lis.includes(mn)&&k.lis.length>=MAXO){toast("This cloud is full. Try another one.");return}muted=false;cs=k;reqs=[];if(!k.spk.includes(mn)&&!k.lis.includes(mn))k.lis.push(mn);
+function askMic(){reqs.push(mn);renderRoom();sendReq(mn);note(mn+" raised a hand to ask for the mic");toast("Hand raised. Waiting for "+cs.host+"…");
+ skt.push(setTimeout(()=>{if(!cs||!reqs.includes(mn))return;if(cs.spk.length>=MAXI){reqs=reqs.filter(x=>x!==mn);toast("The inner circle is full, so you could not be added");renderRoom()}else if(Math.random()<.85){toast(cs.host+" accepted your raised hand");promote(mn)}else{reqs=reqs.filter(x=>x!==mn);toast(cs.host+" could not grant mic access right now");renderRoom()}},2800+Math.random()*1800))}
+function joinSk(k){const chatPanel=$("#sky-chat"),chatButton=$("#circle-chat-toggle");if(chatPanel)chatPanel.classList.add("hidden");if(chatButton){chatButton.setAttribute("aria-expanded","false");chatButton.setAttribute("aria-label","Open group chat");chatButton.title="Open group chat";chatButton.innerHTML='💬'}mn=me();if(k.host!==mn&&!k.spk.includes(mn)&&!k.lis.includes(mn)&&k.lis.length>=MAXO){toast("This cloud is full. Try another one.");return}muted=true;cs=k;reqs=[];if(!k.spk.includes(mn)&&!k.lis.includes(mn))k.lis.push(mn);
  $("#sk-list").classList.add("hidden");$("#sk-sky").classList.add("hidden");$("#sk-room").classList.remove("hidden");renderRoom();renderChat();gain(10);skt.push(setInterval(()=>{if(!cs)return;const ms=[...cs.spk,...cs.lis].filter(n=>n!==mn);if(!ms.length)return;cs.messages=cs.messages||[];cs.messages.push({n:rnd(ms),t:rnd(CHATL)});renderChat()},6500));
  skt.push(setInterval(()=>{const ps=[...document.querySelectorAll(".spk .pa")].filter(e=>e.dataset.x!=="1");if(!ps.length)return;const e=rnd(ps);if(e.title===mn&&muted)return;e.classList.add("sp");setTimeout(()=>e.classList.remove("sp"),900)},1100));
  skt.push(setInterval(()=>{if(!cs)return;const open=SKN.filter(n=>n!==mn&&!cs.spk.includes(n)&&!cs.lis.includes(n));if(open.length&&cs.lis.length<MAXO){const q=rnd(open);cs.lis.push(q);(cs.messages=cs.messages||[]).push({s:1,t:q+" joined the cloud"});renderRoom()}},5000));
@@ -813,21 +861,16 @@ $("#sk-make").onclick=()=>{const m=me(),now=Date.now(),k={name:$("#sk-name").val
 CHATL.push("What is everyone up to?","This sky feels so calm tonight","Anyone joining a cloud?","Ha, that is so true","Good vibes only ✨","Just got here, hi all","Drop your favourite song 🎶","Same time tomorrow?");
 let sv=null,svT=null;
 const msgH=m=>m.s?`<div class="sky-sys">${esc(m.t)}</div>`:`<div class="sky-msg ${m.n===mn?"mine":""}"><b>${esc(m.n===mn?"You":m.n)}${sv&&m.n===sv.host?' <span class="hostb">HOST</span>':""}</b><p>${esc(m.t)}</p></div>`;
-function ccCard(c){const p=[...new Set([...c.spk,...c.lis])];return `<span class="tp">${c.owner?"👑 Host’s cloud":"☁️ Cloud"}</span><b style="font:700 19px var(--serif)">${esc(c.name)}</b><small>Hosted by ${esc(c.host)}</small><small class="cloud-time">🕒 Started ${clk(c)} · call <span data-dur="${c.t0}">${fmtD(c.t0)}</span></small><div class="cloud-avatars">${p.slice(0,6).map(n=>`<i style="background:${COL[n.charCodeAt(0)%5]}">${esc(n[0])}</i>`).join("")}</div><div class="cloud-meta"><span class="cloud-live">● LIVE</span><span class="cloud-count">${p.length} in cloud</span></div><span class="cloud-open">Join cloud →</span>`}
+function ccCard(c,skyName){const p=[...new Set([...c.spk,...c.lis])];return `<span class="tp">${c.owner?"👑 Host’s cloud":"☁️ Cloud"}</span><b style="font:700 19px var(--serif)">${esc(c.name)}</b><small>Hosted by ${esc(c.host)} · Sky: ${esc(skyName)}</small><small class="cloud-time">🕒 Started ${clk(c)} · call <span data-dur="${c.t0}">${fmtD(c.t0)}</span></small><div class="cloud-avatars">${p.slice(0,6).map(n=>`<i style="background:${COL[n.charCodeAt(0)%5]}">${esc(n[0])}</i>`).join("")}</div><div class="cloud-meta"><span class="cloud-live">● LIVE</span><span class="cloud-count">${p.length} in cloud</span></div><span class="cloud-open">Join cloud →</span>`}
 function renderSkyChat(){if(!sv)return;const L=$("#sv-chat-log"),a=sv.members;L.innerHTML=sv.messages.slice(-60).map(msgH).join("");L.scrollTop=L.scrollHeight;$("#sv-count").textContent=a.length+" members";$("#sv-who").textContent="Chatting: "+a.slice(0,5).map(n=>n===mn?"You":n).join(", ")+(a.length>5?" +"+(a.length-5)+" more":"")}
 function renderStars(){const L=$("#st-list");if(!L||!sv)return;$("#st-count").textContent=sv.members.length+" in this sky";$("#sv-stars-n").textContent=sv.members.length;
  L.innerHTML=[...sv.members].sort((a,b)=>(b===sv.host)-(a===sv.host)).map(n=>`<div class="star"><div class="hu" style="background:${COL[n.charCodeAt(0)%5]}">🧑</div><div class="sn"><b>${esc(n===mn?"You":n)}</b>${n===sv.host?'<span class="hostb">👑 HOST</span>':"<small>⭐ Star</small>"}</div></div>`).join("")}
 function renderSky(){if(!sv)return;const st=sk0(sv);$("#sv-n").textContent=sv.name;$("#sv-o").textContent="👑 Host: "+(sv.host===mn?"You":sv.host)+" · "+st.e+" "+st.n+" sky";$("#sv-m").textContent=sv.topic+" · "+sv.members.length+" stars · host’s cloud";renderSkyChat();renderStars();$("#cl-new").classList.toggle("hidden",!(sv.host===mn&&!sv.clouds.some(c=>c.owner)));
- const g=$("#cl-grid");g.innerHTML="";const oc=sv.clouds.filter(c=>c.owner);if(!oc.length)g.innerHTML='<p class="empty">The host’s cloud is not live right now.</p>';oc.forEach(c=>{const b=document.createElement("button");b.className="skc";b.style.background=st.g;if(c.owner)b.classList.add("own");b.innerHTML=ccCard(c);b.onclick=()=>joinSk(c);g.appendChild(b)})}
+ const g=$("#cl-grid");g.innerHTML="";const oc=sv.clouds.filter(c=>c.owner);if(!oc.length)g.innerHTML='<p class="empty">The host’s cloud is not live right now.</p>';oc.forEach(c=>{const b=document.createElement("button");b.className="skc";b.style.background=st.g;if(c.owner)b.classList.add("own");b.innerHTML=ccCard(c,sv.name);b.onclick=()=>joinSk(c);g.appendChild(b)})}
 function openSky(k){if(cs){if(role()==="host"){toast("End your own cloud first");return}leaveSk()}if(sv&&sv!==k)leaveSky();mn=me();sv=k;$("#sky").classList.add("is-open");$("main").classList.remove("sky-fullscreen");document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==="sky"));document.querySelectorAll("section").forEach(section=>section.classList.toggle("on",section.id==="sky"));if(!k.members.includes(mn))k.members.push(mn);
  $("#sk-list").classList.add("hidden");$("#sk-room").classList.add("hidden");$("#sk-sky").classList.remove("hidden");renderSky();clearInterval(svT);
  svT=setInterval(()=>{if(!sv)return;if(Math.random()<.2){const o=SKN.filter(n=>!sv.members.includes(n)&&n!==mn);if(o.length){const q=rnd(o);sv.members.push(q);sv.messages.push({s:1,t:q+" joined as a star ⭐"});renderStars()}}const ms=sv.members.filter(n=>n!==mn);if(ms.length)sv.messages.push({n:rnd(ms),t:rnd(CHATL)});renderSkyChat()},3800)}
-function openCloud(k,c){if(cs){if(role()==="host"){toast("End your own cloud first");return}leaveSk()}if(sv&&sv!==k)leaveSky();mn=me();sv=k;$("#sky").classList.add("is-open");$("main").classList.add("sky-fullscreen");/* Open the Clouds section itself: there is intentionally no sidebar Skies button. */document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==="clouds"));document.querySelectorAll("section").forEach(section=>section.classList.toggle("on",section.id==="sky"));if(!k.members.includes(mn))k.members.push(mn);$("#sk-list").classList.add("hidden");$("#sk-sky").classList.add("hidden");$("#sk-room").classList.add("hidden");
- // Each cloud visit becomes a fresh random chat spot with a new mix of demo participants.
- const pool=SKN.filter(n=>n!==mn);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
- const host=c.owner?mn:(pool.pop()||c.host);c.host=host;c.spk=[host];c.lis=pool.slice(0,Math.min(5,MAXO));if(host!==mn&& !c.lis.includes(mn))c.lis.unshift(mn);c.lis=c.lis.filter(n=>n!==host).slice(0,MAXO);
- const prompts=["Hey! What’s something good that happened today?","If you could travel anywhere right now, where would you go?","What music have you been listening to lately?","Drop a random fun fact about yourself 👀","Anyone up for a late-night conversation?","What movie or series should everyone watch?"];
- c.messages=[{s:1,t:"✨ You’ve entered a random chatting spot. Say hello to the people here!"},{n:host,t:rnd(prompts)}];joinSk(c)}
+function openCloud(k,c){if(cs){if(role()==="host"){toast("End your own cloud first");return}leaveSk()}if(sv&&sv!==k)leaveSky();mn=me();sv=k;$("#sky").classList.add("is-open");$("main").classList.add("sky-fullscreen");/* Open the Clouds section itself: there is intentionally no sidebar Skies button. */document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==="clouds"));document.querySelectorAll("section").forEach(section=>section.classList.toggle("on",section.id==="sky"));if(!k.members.includes(mn))k.members.push(mn);$("#sk-list").classList.add("hidden");$("#sk-sky").classList.add("hidden");joinSk(c)}
 function leaveSky(){clearInterval(svT);sv=null;$("#sky").classList.remove("is-open");$("main").classList.remove("sky-fullscreen");$("#sk-sky").classList.add("hidden");$("#sk-list").classList.remove("hidden");renderSk();renderHome();document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==="sky"));document.querySelectorAll("section").forEach(section=>section.classList.toggle("on",section.id==="sky"))}
 $("#sv-leave").onclick=leaveSky;
 $("#sv-clouds-btn").onclick=()=>{const panel=$("#sky-clouds");if(!panel)return;panel.scrollIntoView({behavior:"smooth",block:"center"});panel.classList.add("cloud-focus");setTimeout(()=>panel.classList.remove("cloud-focus"),1200);};
